@@ -138,22 +138,6 @@ const I18N = {
     "da": "Se værket i større format",
     "en": "View the artwork larger"
   },
-  "viewer.viewStyle": {
-    "da": "Vis printet",
-    "en": "View the print"
-  },
-  "viewer.framed": {
-    "da": "Med ramme",
-    "en": "With frame"
-  },
-  "viewer.unframed": {
-    "da": "Uden ramme",
-    "en": "Without frame"
-  },
-  "viewer.frameNotIncluded": {
-    "da": "Rammen er kun vist som inspiration og følger ikke med printet.",
-    "en": "The frame is shown for inspiration only and is not included with the print."
-  },
   "mcta.eyebrow": {
     "da": "Portefølje",
     "en": "Portfolio"
@@ -1165,6 +1149,10 @@ const I18N = {
   "prints.p": {
     "da": "Alle prints trykkes i 50 × 70 cm på mat fine art-papir på 230 g/m². Hvert værk udgives i et begrænset oplag, og hvert print signeres og nummereres i hånden.",
     "en": "All prints are 50 × 70 cm and printed on matte 230 gsm fine art paper. Each artwork is released in a limited edition, and every print is signed and numbered by hand."
+  },
+  "prints.moreSoon": {
+    "da": "Flere prints på vej",
+    "en": "More prints on the way"
   },
   "prints.unsigned": {
     "da": "Usigneret",

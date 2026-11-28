@@ -25,7 +25,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="images/general/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="images/general/favicon-192.png">
   <link rel="apple-touch-icon" href="images/general/apple-touch-icon.png">
-  <link rel="stylesheet" href="css/style.css?v=20261128g">
+  <link rel="stylesheet" href="css/style.css?v=20261128l">
 </head>
 <body data-title="meta.prints">
 
@@ -114,8 +114,8 @@
 </footer>
 
 <script src="js/config.js?v=20261128c"></script>
-<script src="js/i18n.js?v=20261128i"></script>
-<script src="js/site.js?v=20261128c"></script>
+<script src="js/i18n.js?v=20261128k"></script>
+<script src="js/site.js?v=20261128d"></script>
 <script>
 let shown = null;   // what the viewer is showing
 const MAX_QTY = CONFIG.maxPerPerson || 10;
@@ -143,7 +143,7 @@ function renderPrints() {
                       : left <= 10 ? `<p>${left === 1 ? t("shop.fewLeftOne") : t("shop.fewLeft", { n: left })}</p>` : "";
   // keep the quantities people already chose when re-drawing
   const keep = {};
-  $$(".print-card", grid).forEach(c => { keep[c.dataset.id] = c.querySelector("output").textContent; });
+  $$(".print-card[data-id]", grid).forEach(c => { keep[c.dataset.id] = c.querySelector("output").textContent; });
   const cardArtworks = [
     ...ARTWORKS.filter(a => printFor(a.id)),
     ...ARTWORKS.filter(a => a.id === "will-you-catch-me")
@@ -151,14 +151,14 @@ function renderPrints() {
   grid.innerHTML = cardArtworks.map(a => {
     const p = printFor(a.id);
     if (!p) return `<article class="print-card" id="print-${esc(a.id)}">
-      <button class="frame frame-btn" type="button" data-art="${esc(a.id)}" aria-label="${esc(a.title)}. ${t("prints.zoomHint")}">${printMockupHTML(a, false)}${printZoomHint()}</button>
+      <button class="frame frame-btn" type="button" data-art="${esc(a.id)}" aria-label="${esc(a.title)}. ${t("prints.zoomHint")}">${printMockupHTML(a)}${printZoomHint()}</button>
       <h3>${esc(a.title)}</h3>
       <p class="print-desc">${esc(L(a.description))}</p>
       <p class="variant single"><span>${t("prints.signed")}<small>50 × 70 cm</small></span><b>${kr(750)}</b></p>
       <span class="btn coming-soon-label">${t("soon.tag")}</span>
     </article>`;
     return `<article class="print-card" id="print-${esc(p.artwork_id)}" data-id="${esc(p.artwork_id)}">
-      <button class="frame frame-btn" type="button" data-art="${esc(a.id)}" aria-label="${esc(a.title)}. ${t("prints.zoomHint")}">${printMockupHTML(a, false)}${printZoomHint()}</button>
+      <button class="frame frame-btn" type="button" data-art="${esc(a.id)}" aria-label="${esc(a.title)}. ${t("prints.zoomHint")}">${printMockupHTML(a)}${printZoomHint()}</button>
       <h3>${esc(a.title)}</h3>
       <p class="print-desc">${esc(L(a.description))}</p>
       <p class="variant single"><span>${t("prints.signed")}<small>50 × 70 cm</small></span><b>${kr(p.price_signed)}</b></p>
@@ -168,7 +168,64 @@ function renderPrints() {
               : `<button class="btn" type="button" data-add>${t("prints.add")}</button>`}
       </div>
     </article>`;
-  }).join("");
+  }).join("") + `<div class="prints-coming">
+    <div class="prints-coming-visual">
+      <div class="mock">
+        <div class="mock-paper">
+        <svg viewBox="0 0 240 210" aria-hidden="true" focusable="false">
+          <g fill="none" stroke="#60734b" stroke-linecap="round">
+            <path d="M55 75 C52 112 67 151 61 197" stroke-width="3.5"/>
+            <path d="M120 56 C128 102 111 148 122 198" stroke-width="3.5"/>
+            <path d="M183 83 C171 119 189 156 176 197" stroke-width="3.5"/>
+          </g>
+          <g stroke="#60734b" stroke-width="1.2" stroke-linejoin="round">
+            <path d="M61 132 C46 116 31 119 27 129 C37 143 51 145 61 132Z" fill="#91a676"/>
+            <path d="M60 132 34 127" fill="none" stroke-linecap="round"/>
+            <path d="M63 163 C75 146 90 148 94 158 C87 173 73 177 63 163Z" fill="#a2b385"/>
+            <path d="M65 163 88 157" fill="none" stroke-linecap="round"/>
+            <path d="M120 124 C105 109 91 113 88 123 C97 137 111 138 120 124Z" fill="#a2b385"/>
+            <path d="M118 124 95 121" fill="none" stroke-linecap="round"/>
+            <path d="M121 158 C134 142 149 146 152 156 C144 170 131 172 121 158Z" fill="#91a676"/>
+            <path d="M123 158 146 154" fill="none" stroke-linecap="round"/>
+            <path d="M181 139 C194 122 209 125 213 135 C205 150 192 153 181 139Z" fill="#a2b385"/>
+            <path d="M183 139 207 132" fill="none" stroke-linecap="round"/>
+            <path d="M178 169 C164 153 149 157 146 167 C155 181 169 183 178 169Z" fill="#91a676"/>
+            <path d="M176 169 153 165" fill="none" stroke-linecap="round"/>
+          </g>
+          <g transform="translate(55 69)" stroke="#98665d" stroke-width="1" fill="#d98f82">
+            <ellipse cx="0" cy="-17" rx="5.5" ry="14"/>
+            <ellipse cx="0" cy="-17" rx="5.5" ry="14" transform="rotate(60)"/>
+            <ellipse cx="0" cy="-17" rx="5.5" ry="14" transform="rotate(120)"/>
+            <ellipse cx="0" cy="-17" rx="5.5" ry="14" transform="rotate(180)"/>
+            <ellipse cx="0" cy="-17" rx="5.5" ry="14" transform="rotate(240)"/>
+            <ellipse cx="0" cy="-17" rx="5.5" ry="14" transform="rotate(300)"/>
+            <circle r="6.5" fill="#d3a64e"/>
+          </g>
+          <g transform="translate(120 49)" stroke="#ad8641" stroke-width="1" fill="#e7c56e">
+            <ellipse cx="0" cy="-17" rx="4" ry="15"/>
+            <ellipse cx="0" cy="-17" rx="4" ry="15" transform="rotate(45)" fill="#f0d98f"/>
+            <ellipse cx="0" cy="-17" rx="4" ry="15" transform="rotate(90)"/>
+            <ellipse cx="0" cy="-17" rx="4" ry="15" transform="rotate(135)" fill="#f0d98f"/>
+            <ellipse cx="0" cy="-17" rx="4" ry="15" transform="rotate(180)"/>
+            <ellipse cx="0" cy="-17" rx="4" ry="15" transform="rotate(225)" fill="#f0d98f"/>
+            <ellipse cx="0" cy="-17" rx="4" ry="15" transform="rotate(270)"/>
+            <ellipse cx="0" cy="-17" rx="4" ry="15" transform="rotate(315)" fill="#f0d98f"/>
+            <circle r="7" fill="#9d7540"/>
+          </g>
+          <g transform="translate(183 78)" stroke="#89779c" stroke-width="1" fill="#c6b6d6">
+            <ellipse cx="0" cy="-13" rx="8" ry="13"/>
+            <ellipse cx="0" cy="-13" rx="8" ry="13" transform="rotate(72)" fill="#dacde4"/>
+            <ellipse cx="0" cy="-13" rx="8" ry="13" transform="rotate(144)"/>
+            <ellipse cx="0" cy="-13" rx="8" ry="13" transform="rotate(216)" fill="#dacde4"/>
+            <ellipse cx="0" cy="-13" rx="8" ry="13" transform="rotate(288)"/>
+            <circle r="6" fill="#d3a64e"/>
+          </g>
+        </svg>
+        </div>
+      </div>
+    </div>
+    <h3>${t("prints.moreSoon")}</h3>
+  </div>`;
   const note = L(CONFIG.giftNote);
   $("#gift-box").hidden = !note; $("#gift-note").textContent = note || "";
   // Links like prints.html#print-vestige (e.g. from the portfolio) jump to that print once the cards exist
@@ -204,19 +261,12 @@ const viewer = $("#viewer");
 function renderViewer() {
   if (!shown) return;
   const a = artById(shown.id), p = printFor(a.id);
-  const hasPrintViews = a.id === "will-you-catch-me";
-  const framed = shown.view !== "unframed";
-  const image = hasPrintViews ? printMockupHTML(a, framed) : artHTML(a);
+  const image = a.id === "will-you-catch-me" ? printMockupHTML(a) : artHTML(a);
   $("#viewer-inner").innerHTML = `${image}
     <div class="info">
       <h2>${esc(a.title)}</h2>
       <p>${esc(L(a.description))}</p>
       <p class="fineprint">${esc(L(a.medium))}<br>${esc(sizeYear(a))}</p>
-      ${hasPrintViews ? `<div class="view-options" role="group" aria-label="${t("viewer.viewStyle")}">
-        <button class="btn${framed ? "" : " line"}" type="button" data-view-mode="framed" aria-pressed="${framed}">${t("viewer.framed")}</button>
-        <button class="btn${framed ? " line" : ""}" type="button" data-view-mode="unframed" aria-pressed="${!framed}">${t("viewer.unframed")}</button>
-      </div>` : ""}
-      ${hasPrintViews && framed ? `<p class="frame-note">${t("viewer.frameNotIncluded")}</p>` : ""}
       ${p ? `<p class="fineprint">${t("viewer.printLine", { p: kr(p.price_signed) })}</p>` : ""}
       ${p || AUCTION ? `<div class="actions">
         ${p ? `<button class="btn" type="button" data-viewer-add="${esc(a.id)}">${t("prints.add")}</button>` : ""}
@@ -224,12 +274,10 @@ function renderViewer() {
       </div>` : ""}
     </div>`;
 }
-function openViewer(item) { shown = { ...item, view: "framed" }; renderViewer(); viewer.showModal(); document.body.classList.add("menu-locked"); }
+function openViewer(item) { shown = { ...item }; renderViewer(); viewer.showModal(); document.body.classList.add("menu-locked"); }
 $("#viewer-close").addEventListener("click", () => viewer.close());
 viewer.addEventListener("click", e => {
   if (e.target === viewer) { viewer.close(); return; }
-  const viewMode = e.target.closest("[data-view-mode]");
-  if (viewMode && shown) { shown.view = viewMode.dataset.viewMode; renderViewer(); return; }
   const add = e.target.closest("[data-viewer-add]");
   if (add && addToBasket(add.dataset.viewerAdd, true, 1)) viewer.close();
 });
