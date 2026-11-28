@@ -82,7 +82,7 @@ function toBuyerPaymentConfirmed(o: Order) {
     <p>Hej ${esc(o.name.split(" ")[0])},</p>
     <p>Tak! Vi har modtaget din betaling på ${kr(o.total)} for ordre <b>${esc(o.order_code)}</b>.</p>
     ${itemsHtml(o)}
-    <p><b>Dine prints bliver gjort klar til forsendelse og skal være hos dig inden for 3-5 arbejdsdage.</b></p>
+    <p><b>Dine prints bliver gjort klar til forsendelse og skal være hos dig inden for 10-14 dage.</b></p>
     <p>Du får besked på denne e-mail, når dine prints er sendt.</p>
     <p>Spørgsmål? Svar bare på denne mail.</p>`);
   return { subject, html };
@@ -109,7 +109,7 @@ function toBuyerShipped(o: Order) {
     <p>Hej ${esc(o.name.split(" ")[0])},</p>
     <p>Godt nyt! Dine prints fra ordre <b>${esc(o.order_code)}</b> er blevet sendt.</p>
     ${itemsHtml(o)}
-    <p><b>Forsendelse:</b> De skulle være hos dig inden for 3-5 arbejdsdage.</p>
+    <p><b>Forsendelse:</b> De skulle være hos dig inden for 10-14 dage.</p>
     ${o.tracking
       ? `<p>Pakken er sendt med PostNord. Trackingnummer: <code style="background:#f4efe4;padding:3px 6px">${esc(o.tracking)}</code></p>
          <p style="margin-top:14px"><a href="${esc(TRACKING_URL + encodeURIComponent(o.tracking))}" style="background:#2d3d2e;color:#f7f4ee;padding:11px 18px;text-decoration:none;display:inline-block">Følg din pakke</a></p>`

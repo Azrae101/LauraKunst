@@ -103,6 +103,7 @@ const ARTWORKS = [
   {
     id: "vestige",
     title: "VESTIGE",
+    shop: false,
     image: "images/paintings/vestige.jpg", w: 666, h: 891,
     size: "80 × 60 cm",
     year: "2025",

@@ -430,7 +430,17 @@ const leftToday = () => shopState ? shopState.left_today : Infinity;
 const soldOutToday = () => leftToday() <= 0;
 async function loadPrints() {
   const [prints, shop] = await Promise.all([api.prints(), api.shop().catch(() => null)]);
-  printsCache = prints; shopState = shop;
+  printsCache = prints.filter(p => {
+    const artwork = artById(p.artwork_id);
+    return artwork && forSale(artwork);
+  });
+  shopState = shop;
+  const available = new Set(printsCache.map(p => p.artwork_id));
+  if (basket.some(i => !available.has(i.artwork_id))) {
+    basket = basket.filter(i => available.has(i.artwork_id));
+    saveBasket();
+    toast(t("err.UNAVAILABLE"));
+  }
   return printsCache;
 }
 
