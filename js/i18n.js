@@ -871,8 +871,8 @@ const I18N = {
     "en": "Copy"
   },
   "pay.after": {
-    "da": "Laura bekræfter på e-mail til {e}, når betalingen er modtaget, og sender eller afleverer derefter dine prints. Bliver ordren ikke betalt inden for fristen, annulleres den. Kan du ikke bruge MobilePay? Skriv via kontaktformularen, så sender hun bankoplysninger.",
-    "en": "Laura confirms by e-mail to {e} when the payment has arrived, and then sends or hands over your prints. Orders not paid in time are cancelled. Can’t use MobilePay? Write via the contact form and she’ll send bank details."
+    "da": "Laura bekræfter på e-mail til {e}, når betalingen er modtaget, og sender eller afleverer derefter dine prints. Bliver ordren ikke betalt inden for fristen, annulleres den. Kan du ikke bruge MobilePay? Skriv via kontaktformularen, så sender hun bankoplysninger. Har du ikke fået en mail fra os, så tjek din spam-mappe.",
+    "en": "Laura confirms by e-mail to {e} when the payment has arrived, and then sends or hands over your prints. Orders not paid in time are cancelled. Can’t use MobilePay? Write via the contact form and she’ll send bank details. Haven’t received an e-mail from us? Check your spam folder."
   },
   "status.live": {
     "da": "Auktionen er åben",
