@@ -65,6 +65,7 @@ const ARTWORKS = [
   {
     id: "will-you-catch-me",
     title: "WILL YOU CATCH ME?",
+    shop: false,
     image: "images/paintings/will-you-catch-me.jpg", w: 1300, h: 1629,
     size: "80 × 60 cm",
     year: "2026",
@@ -117,12 +118,12 @@ const ARTWORKS = [
     id: "florere",
     title: "FLORERE",
     image: "images/paintings/florere.jpg", w: 1300, h: 1752,
-    size: "60 × 80 cm",
+    size: "80 × 60 cm",
     year: "2025",
-    medium: { da: "Akryl og ægte blomster på lærred", en: "Acrylics and real flowers on canvas" },
+    medium: { da: "Akryl på lærred med ægte, tørrede blomster", en: "Acrylic on canvas with real dried flowers" },
     description: {
-      da: "Nogle gange kan det være svært at se sin egen vækst. Men for omverdenen blomstrer du så smukt, mens du bliver den bedste udgave af dig selv.",
-      en: "Sometimes it can be hard to see your own growth. But to the outside world, you are blooming so beautifully while becoming the best version of yourself."
+      da: "Det kan nogle gange være svært selv at se, at man udvikler sig og blomstrer. Men for andre er du allerede blomstret så smukt.",
+      en: "Sometimes it is hard to see your own growth. But to others, you have already blossomed so beautifully."
     }
   },
   {

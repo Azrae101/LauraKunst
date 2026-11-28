@@ -6,13 +6,13 @@
   <meta name="color-scheme" content="light only">
   <meta name="theme-color" content="#f7f4ee">
   <title>Prints | Japper studio</title>
-  <meta name="description" content="Køb et signeret og nummereret print i 50 × 70 cm af Laura Kruuses malerier.">
+  <meta name="description" content="Kunstprints i begrænset oplag, signeret og nummereret, trykt på mat 230 g/m² fine art-papir i 50 × 70 cm.">
   <!-- Preview when the link is shared. Images: images/og/ -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Japper studio">
   <meta property="og:locale" content="da_DK">
   <meta property="og:title" content="Prints af Laura Kruuse | Japper studio">
-  <meta property="og:description" content="Signerede og nummererede prints i 50 × 70 cm af Laura Kruuses malerier. Sendes i hele Danmark.">
+  <meta property="og:description" content="Signerede og nummererede kunstprints i 50 × 70 cm på mat fine art-papir på 230 g/m². Begrænset oplag. Sendes i hele Danmark.">
   <meta property="og:url" content="https://japperstudio.dk/prints.html">
   <meta property="og:image" content="https://japperstudio.dk/images/og/og-prints.jpg">
   <meta property="og:image:width" content="1200">
@@ -25,7 +25,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="images/general/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="images/general/favicon-192.png">
   <link rel="apple-touch-icon" href="images/general/apple-touch-icon.png">
-  <link rel="stylesheet" href="css/style.css?v=20261126l">
+  <link rel="stylesheet" href="css/style.css?v=20261128g">
 </head>
 <body data-title="meta.prints">
 
@@ -113,9 +113,9 @@
   </div>
 </footer>
 
-<script src="js/config.js?v=20261128"></script>
-<script src="js/i18n.js?v=20261128"></script>
-<script src="js/site.js?v=20261128"></script>
+<script src="js/config.js?v=20261128c"></script>
+<script src="js/i18n.js?v=20261128i"></script>
+<script src="js/site.js?v=20261128c"></script>
 <script>
 let shown = null;   // what the viewer is showing
 const MAX_QTY = CONFIG.maxPerPerson || 10;
@@ -123,6 +123,7 @@ const MAX_QTY = CONFIG.maxPerPerson || 10;
 /* ---------- Prints shop ---------- */
 let printsLoaded = false, printsFailed = false;
 const lowestPrice = () => printsCache.length ? Math.min(...printsCache.map(p => p.price_signed)) : null;
+const printZoomHint = () => `<span class="image-hint"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"></circle><path d="m16 16 4.2 4.2M10.8 7.8v6M7.8 10.8h6"></path></svg></span>`;
 
 function renderShopText() {
   const p = lowestPrice();
@@ -143,12 +144,22 @@ function renderPrints() {
   // keep the quantities people already chose when re-drawing
   const keep = {};
   $$(".print-card", grid).forEach(c => { keep[c.dataset.id] = c.querySelector("output").textContent; });
-  grid.innerHTML = printsCache.map(p => {
-    const a = artById(p.artwork_id); if (!a || !forSale(a)) return "";
-    return `<article class="print-card" id="print-${esc(p.artwork_id)}" data-id="${esc(p.artwork_id)}">
-      <button class="frame frame-btn" type="button" data-art="${esc(a.id)}" aria-label="${esc(a.title)}">${printMockupHTML(a)}</button>
+  const cardArtworks = [
+    ...ARTWORKS.filter(a => printFor(a.id)),
+    ...ARTWORKS.filter(a => a.id === "will-you-catch-me")
+  ];
+  grid.innerHTML = cardArtworks.map(a => {
+    const p = printFor(a.id);
+    if (!p) return `<article class="print-card" id="print-${esc(a.id)}">
+      <button class="frame frame-btn" type="button" data-art="${esc(a.id)}" aria-label="${esc(a.title)}. ${t("prints.zoomHint")}">${printMockupHTML(a, false)}${printZoomHint()}</button>
       <h3>${esc(a.title)}</h3>
-      ${a.id === "will-you-catch-me" ? `<p class="fineprint">${t("prints.comingSoon")}</p>` : ""}
+      <p class="print-desc">${esc(L(a.description))}</p>
+      <p class="variant single"><span>${t("prints.signed")}<small>50 × 70 cm</small></span><b>${kr(750)}</b></p>
+      <span class="btn coming-soon-label">${t("soon.tag")}</span>
+    </article>`;
+    return `<article class="print-card" id="print-${esc(p.artwork_id)}" data-id="${esc(p.artwork_id)}">
+      <button class="frame frame-btn" type="button" data-art="${esc(a.id)}" aria-label="${esc(a.title)}. ${t("prints.zoomHint")}">${printMockupHTML(a, false)}${printZoomHint()}</button>
+      <h3>${esc(a.title)}</h3>
       <p class="print-desc">${esc(L(a.description))}</p>
       <p class="variant single"><span>${t("prints.signed")}<small>50 × 70 cm</small></span><b>${kr(p.price_signed)}</b></p>
       <div class="buy-row">
@@ -167,7 +178,7 @@ function renderPrints() {
 $("#print-grid").addEventListener("click", e => {
   const card = e.target.closest(".print-card"); if (!card) return;
   const art = e.target.closest("[data-art]");
-  if (art) { if (!isPhone()) openViewer({ type: "art", id: art.dataset.art }); return; }
+  if (art) { openViewer({ type: "art", id: art.dataset.art }); return; }
   const out = card.querySelector("output"), q = e.target.closest("[data-q]");
   if (q) { out.textContent = Math.min(MAX_QTY, Math.max(1, +out.textContent + +q.dataset.q)); return; }
   if (e.target.closest("[data-add]") && addToBasket(card.dataset.id, true, +out.textContent)) out.textContent = 1;
@@ -190,27 +201,35 @@ function renderSoon() {
 
 /* ---------- Viewer: a print's painting, larger ---------- */
 const viewer = $("#viewer");
-// On phones the pictures are already shown as large as the screen allows, so they don't open larger
-const isPhone = () => matchMedia("(max-width: 699px)").matches;
 function renderViewer() {
   if (!shown) return;
   const a = artById(shown.id), p = printFor(a.id);
-  $("#viewer-inner").innerHTML = `${artHTML(a)}
+  const hasPrintViews = a.id === "will-you-catch-me";
+  const framed = shown.view !== "unframed";
+  const image = hasPrintViews ? printMockupHTML(a, framed) : artHTML(a);
+  $("#viewer-inner").innerHTML = `${image}
     <div class="info">
       <h2>${esc(a.title)}</h2>
       <p>${esc(L(a.description))}</p>
       <p class="fineprint">${esc(L(a.medium))}<br>${esc(sizeYear(a))}</p>
-      <p class="fineprint">${t("viewer.printLine", { p: p ? kr(p.price_signed) : "" })}</p>
-      <div class="actions">
+      ${hasPrintViews ? `<div class="view-options" role="group" aria-label="${t("viewer.viewStyle")}">
+        <button class="btn${framed ? "" : " line"}" type="button" data-view-mode="framed" aria-pressed="${framed}">${t("viewer.framed")}</button>
+        <button class="btn${framed ? " line" : ""}" type="button" data-view-mode="unframed" aria-pressed="${!framed}">${t("viewer.unframed")}</button>
+      </div>` : ""}
+      ${hasPrintViews && framed ? `<p class="frame-note">${t("viewer.frameNotIncluded")}</p>` : ""}
+      ${p ? `<p class="fineprint">${t("viewer.printLine", { p: kr(p.price_signed) })}</p>` : ""}
+      ${p || AUCTION ? `<div class="actions">
         ${p ? `<button class="btn" type="button" data-viewer-add="${esc(a.id)}">${t("prints.add")}</button>` : ""}
         ${AUCTION ? `<a class="btn line" href="auction.html?id=${esc(a.id)}">${t("viewer.bid")}</a>` : ""}
-      </div>
+      </div>` : ""}
     </div>`;
 }
-function openViewer(item) { shown = item; renderViewer(); viewer.showModal(); document.body.classList.add("menu-locked"); }
+function openViewer(item) { shown = { ...item, view: "framed" }; renderViewer(); viewer.showModal(); document.body.classList.add("menu-locked"); }
 $("#viewer-close").addEventListener("click", () => viewer.close());
 viewer.addEventListener("click", e => {
   if (e.target === viewer) { viewer.close(); return; }
+  const viewMode = e.target.closest("[data-view-mode]");
+  if (viewMode && shown) { shown.view = viewMode.dataset.viewMode; renderViewer(); return; }
   const add = e.target.closest("[data-viewer-add]");
   if (add && addToBasket(add.dataset.viewerAdd, true, 1)) viewer.close();
 });

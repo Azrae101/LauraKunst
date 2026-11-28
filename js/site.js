@@ -132,12 +132,12 @@ function artHTML(a, extra = "") {
   return `<div class="art ${extra}"${shape}><img src="${esc(a.image)}"${size} alt="${esc(title)}, Laura Kruuse" loading="lazy" decoding="async" onerror="this.parentNode.classList.add('noimg')"><div class="ph">${esc(title)}</div></div>`;
 }
 
-/* A print shown on paper inside the wooden frame (images/general/frame.png) */
-function printMockupHTML(a) {
+/* A print shown on paper, optionally inside the wooden frame (images/general/frame.png) */
+function printMockupHTML(a, framed = true) {
   const title = L(a.title);
-  return `<div class="mock">
+  return `<div class="mock${framed ? "" : " unframed"}">
     <div class="mock-paper"><img src="${esc(a.image)}" alt="${esc(title)}, print 50 × 70 cm" loading="lazy" decoding="async" onerror="this.parentNode.classList.add('noimg')"><span class="ph">${esc(title)}</span></div>
-    <img class="mock-frame" src="images/general/frame.png" alt="" aria-hidden="true" width="574" height="788" loading="lazy" decoding="async">
+    ${framed ? `<img class="mock-frame" src="images/general/frame.png" alt="" aria-hidden="true" width="574" height="788" loading="lazy" decoding="async">` : ""}
   </div>`;
 }
 
@@ -326,7 +326,8 @@ function demoApi() {
       let total = 0; const lines = [];
       for (const [id, qty] of Object.entries(wanted)) {
         const p = db.prints.find(x => x.artwork_id === id);
-        if (!p) return fail("UNAVAILABLE");
+        const artwork = artById(id);
+        if (!p || !artwork || !forSale(artwork)) return fail("UNAVAILABLE");
         const already = mine.reduce((s, o) => s + o.items.filter(l => l.artwork_id === id).reduce((n, l) => n + l.qty, 0), 0);
         if (already + qty > MAX_PER_PERSON) return fail(`LIMIT:${Math.max(0, MAX_PER_PERSON - already)}:${artById(id).title}`);
         total += qty * p.price_signed;
@@ -446,7 +447,8 @@ async function loadPrints() {
 
 function addToBasket(artwork_id, signed, qty) {
   signed = true; // only signed and numbered prints are sold
-  if (!printFor(artwork_id)) { toast(t("err.UNAVAILABLE")); return false; }   // no stock limit, only that the print exists
+  const artwork = artById(artwork_id);
+  if (!printFor(artwork_id) || !artwork || !forSale(artwork)) { toast(t("err.UNAVAILABLE")); return false; }
   // The daily limit for everyone together (the server checks it again when the order is placed)
   const dayRoom = leftToday() - basketQty();
   if (soldOutToday()) { toast(t("err.SOLD_OUT_TODAY")); return false; }

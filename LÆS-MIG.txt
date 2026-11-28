@@ -32,7 +32,7 @@ WHAT IS WHERE
                      front page, portfolio and terms page, og-prints.jpg by the print shop (see the og: lines in each page)
   supabase-setup.sql the database (paste it into Supabase, see below)
   supabase-opdatering-2026-11.sql   a one-time update for a database made before november 2026 (see "Update november 2026")
-  supabase-opdatering-2026-11-28.sql   removes VESTIGE from print sales without affecting existing orders
+  supabase-opdatering-2026-11-28.sql   disables VESTIGE and WILL YOU CATCH ME? as prints without affecting existing orders
   CNAME              tells GitHub Pages the site's address (japperstudio.dk). Do not delete it.
   FREMTIDIGE-IDEER.txt   things that are built but switched off, and ideas for later
 
@@ -49,7 +49,7 @@ GETTING IT FULLY LIVE (shop, orders and contact form)
         It should end with "Success. No rows returned".
         The bottom of the file (SEED) holds the print prices and the auction dates: change them first if needed.
      c. Check: open Table Editor. You should see the tables auctions, bids, orders, prints and waitlist,
-        and prints should have 2 rows (WILL YOU CATCH ME? and FLORERE).
+        and prints should have 1 row (FLORERE).
 
   2. Connect the site to the database
      a. In Supabase, open Project Settings, then "Data API" (or "API"), and copy the Project URL
@@ -188,8 +188,8 @@ UPDATE NOVEMBER 2026 (do once)
   3. Supabase, Database, Webhooks, new-order-email: check that both Insert AND Update are ticked.
   4. Test: place an order, mark it paid and then sent with a tracking number on ordrer.html, and check the e-mails.
 
-  To remove VESTIGE as a print from an existing database, run supabase-opdatering-2026-11-28.sql once
-  in Supabase, SQL Editor. Existing orders are not affected.
+  To remove VESTIGE and WILL YOU CATCH ME? as print options from an existing database, run
+  supabase-opdatering-2026-11-28.sql once in Supabase, SQL Editor. Existing orders are not affected.
 
 
 CAPTCHA AT CHECKOUT

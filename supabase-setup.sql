@@ -447,12 +447,11 @@ on conflict (artwork_id) do update set starts_at = excluded.starts_at, ends_at =
   start_price = excluded.start_price, min_increment = excluded.min_increment;
 
 insert into prints (artwork_id, title, stock, edition_size, price_unsigned, price_signed) values
-  ('florere', 'FLORERE', 10, 50, 450, 750),
-  ('will-you-catch-me', 'WILL YOU CATCH ME?', 10, 50, 450, 750)
+  ('florere', 'FLORERE', 10, 50, 450, 750)
 on conflict (artwork_id) do update set stock = excluded.stock,
   price_unsigned = excluded.price_unsigned, price_signed = excluded.price_signed;
 
-update prints set active = false where artwork_id = 'vestige';
+update prints set active = false where artwork_id in ('vestige', 'will-you-catch-me');
 
 -- Who may log in on ordrer.html and see/change orders. One e-mail per line, lower case.
 -- Each person must ALSO be added in Supabase: Authentication, Users, Add user (see LÆS-MIG.txt).

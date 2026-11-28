@@ -111,8 +111,8 @@ const I18N = {
     "en": "Tap a painting to see details or buy a print."
   },
   "contact.p.noAuction": {
-    "da": "Har du et spørgsmål om et print eller en bestilling, eller vil du bare sige hej? Jeg vil meget gerne høre fra dig.",
-    "en": "Whether you have a question about a print or a commission, or just want to say hello, I’d love to hear from you."
+    "da": "Vil du købe et originalværk, høre om et bestillingsværk eller har du spørgsmål om et print? Skriv til mig via kontaktformularen.",
+    "en": "Interested in an original painting, a commission, or have a question about a print? Send me a message using the contact form."
   },
   "home.ctaMuseum": {
     "da": "Se porteføljen",
@@ -127,12 +127,32 @@ const I18N = {
     "en": "Buy a print"
   },
   "shop.p": {
-    "da": "Hvert print er 50 × 70 cm og bliver signeret og nummereret i hånden af Laura.<br>{p} pr. print. Levering koster {s}.",
-    "en": "Every print is 50 × 70 cm and signed and numbered by hand by Laura.<br>{p} per print. Delivery costs {s}."
+    "da": "Alle prints trykkes i 50 × 70 cm på mat fine art-papir på 230 g/m². Hvert værk trykkes i et begrænset oplag, og alle prints signeres og nummereres i hånden af Laura.<br>{p} pr. print. Levering koster {s}.",
+    "en": "All prints are 50 × 70 cm, printed on matte 230 gsm fine art paper. Each artwork is printed in a limited edition, and Laura signs and numbers every print by hand.<br>{p} per print. Delivery costs {s}."
   },
   "viewer.printLine": {
     "da": "Print i 50 × 70 cm, signeret og nummereret: {p}",
     "en": "Print at 50 × 70 cm, signed and numbered: {p}"
+  },
+  "prints.zoomHint": {
+    "da": "Se værket i større format",
+    "en": "View the artwork larger"
+  },
+  "viewer.viewStyle": {
+    "da": "Vis printet",
+    "en": "View the print"
+  },
+  "viewer.framed": {
+    "da": "Med ramme",
+    "en": "With frame"
+  },
+  "viewer.unframed": {
+    "da": "Uden ramme",
+    "en": "Without frame"
+  },
+  "viewer.frameNotIncluded": {
+    "da": "Rammen er kun vist som inspiration og følger ikke med printet.",
+    "en": "The frame is shown for inspiration only and is not included with the print."
   },
   "mcta.eyebrow": {
     "da": "Portefølje",
@@ -333,10 +353,6 @@ const I18N = {
   "trust.ship": {
     "da": "Signeret af Laura, godt pakket og hos dig inden for 10-14 dage",
     "en": "Signed by Laura, packed with care and with you within 10 to 14 days"
-  },
-  "prints.comingSoon": {
-    "da": "Printet er ikke udgivet endnu. Det kommer snart.",
-    "en": "This print has not been released yet. It is coming soon."
   },
   "trust.return": {
     "da": "14 dages fortrydelsesret",
@@ -939,8 +955,8 @@ const I18N = {
     "en": "Welcome to:"
   },
   "home.tagline": {
-    "da": "Malerier med tørrede blomster og bladguld,<br>solgt som signerede og nummererede prints.",
-    "en": "Paintings with dried flowers and gold leaf,<br>available as signed and numbered prints."
+    "da": "Udforsk mine værker og køb kunstprints.<br>Spørg om originaler eller bestillingsværker.",
+    "en": "Explore my work and buy art prints.<br>Ask about originals or commissions."
   },
   "home.sub": {
     "da": "Naturinspirerede malerier med tørrede blomster og bladguld. Byd på originalerne, eller tag et print med hjem.",
@@ -1147,8 +1163,8 @@ const I18N = {
     "en": "Prints, <em>50 × 70 cm</em>"
   },
   "prints.p": {
-    "da": "Hvert maleri trykkes i små oplag på 10 ad gangen, og hvert print bliver signeret og nummereret i hånden af Laura.",
-    "en": "Each painting is printed in small batches of 10 at a time, and every print is signed and numbered by hand by Laura."
+    "da": "Alle prints trykkes i 50 × 70 cm på mat fine art-papir på 230 g/m². Hvert værk udgives i et begrænset oplag, og hvert print signeres og nummereres i hånden.",
+    "en": "All prints are 50 × 70 cm and printed on matte 230 gsm fine art paper. Each artwork is released in a limited edition, and every print is signed and numbered by hand."
   },
   "prints.unsigned": {
     "da": "Usigneret",
@@ -1219,12 +1235,12 @@ const I18N = {
     "en": "Hello, I’m<br><em>Laura</em>"
   },
   "about.p1": {
-    "da": "Hej! Jeg hedder Laura, og det er mig, der står bag Japper Studio, som er mit lille atelier hvor jeg begraver mig ned i min kunstverden. Japper Studio opstod som en ide, i oktober 2026, da jeg længe havde gået med tanken om at begynde at sælge nogle af mine malerier.",
-    "en": "Hi! My name is Laura, and I’m the one behind Japper Studio, my little studio where I bury myself in my world of art. Japper Studio started as an idea in October 2026, after I had been thinking for a long time about starting to sell some of my paintings."
+    "da": "Hej! Jeg hedder Laura, og det er mig, der står bag Japper Studio, mit lille atelier, hvor jeg fordyber mig i min kunstverden. Japper Studio opstod som en idé i oktober 2026, efter at jeg længe havde gået med tanken om at begynde at sælge nogle af mine malerier.",
+    "en": "Hi! I’m Laura, the artist behind Japper Studio, my little studio where I immerse myself in my world of art. Japper Studio began as an idea in October 2026, after I had spent a long time thinking about selling some of my paintings."
   },
   "about.p2": {
-    "da": "Du undrer dig måske over hvem Japper er? Japper er navnet på en kanin bamse jeg har haft siden jeg var helt lille, en trofast følgesvend gennem min opvækst og en lille ven med en fast plads på hylden i mit atelier.",
-    "en": "You might be wondering who Japper is? Japper is the name of a stuffed bunny I’ve had since I was very little, a faithful companion through my childhood and a little friend with a permanent spot on the shelf in my studio."
+    "da": "Du undrer dig måske over, hvem Japper er? Japper er navnet på en kaninbamse, jeg har haft, siden jeg var helt lille. Den har været en trofast følgesvend gennem min opvækst og har nu en fast plads på hylden i mit atelier.",
+    "en": "You may be wondering who Japper is. Japper is the name of a stuffed rabbit I have had since I was very little. It was a faithful companion through my childhood and now has a permanent place on a shelf in my studio."
   },
   "about.caption": {
     "da": "Laura i sit atelier",
@@ -1235,24 +1251,20 @@ const I18N = {
     "en": "In my own<br><em>words</em>"
   },
   "story.p1": {
-    "da": "Hvorfor er jeg så pisse bange for hvad folk tænker om mig??",
-    "en": "Why am I so damn scared of what people think of me??"
+    "da": "Jeg har elsket at male og tegne, siden jeg var helt lille. Det har været en hobby, der har fulgt mig lige siden.",
+    "en": "I have loved painting and drawing since I was very young. It has been a hobby throughout my life."
   },
   "story.p2": {
-    "da": "I mit arbejde med musikken gik det op for mig hvor meget kontrol tab jeg havde og hvor afhængig af andre jeg var. Selv om jeg elsker musik og det at skabe det, altid vil have en særlig plads i mit hjerte, glemte jeg hvad der gav mig ro, hvad der gav mening og hvad jeg faktisk var bedst til, som er at lave kunst.",
-    "en": "Working with music, I realised how much control I had lost and how dependent on others I was. Even though I love music and creating it, and it will always have a special place in my heart, I forgot what gave me peace, what gave meaning, and what I was actually best at, which is making art."
+    "da": "I mine teenageår fyldte musikken meget i mit liv. Gennem mit arbejde med musik gik det op for mig, hvor meget kontrol jeg havde mistet, og hvor afhængig af andre jeg var. Selvom jeg elsker musik, og det altid vil have en særlig plads i mit hjerte, havde jeg glemt, hvad der gav mig ro og mening, og hvad jeg faktisk var bedst til: at skabe kunst.",
+    "en": "Music played a big part in my life as a teenager. Working with music made me realise how much control I had lost and how dependent I was on others. Although I love music and it will always have a special place in my heart, I had forgotten what gave me peace and meaning, and what I was best at: creating art."
   },
   "story.p3": {
-    "da": "I mit forsøg på at finde sammen med kunsten igen prøvede jeg samtidig at gemme den væk og skjule den. Nok fordi jeg følte at det var noget langt mere sårbart end min musik. Min kunst er tusindvis af timer brugt i mit eget selskab, følelser jeg ikke anede hvordan jeg kunne få ud på andre måder. Det var min måde at genvinde kontrollen på, fordi det KUN var mig der havde ansvar for mine malerier.",
-    "en": "In trying to find my way back to art, I was at the same time trying to put it away and hide it. Probably because it felt like something far more vulnerable than my music. My art is thousands of hours spent in my own company, feelings I had no idea how to get out in any other way. It was my way of regaining control, because ONLY I was responsible for my paintings."
+    "da": "Da jeg prøvede at finde tilbage til kunsten, forsøgte jeg samtidig at gemme den væk. Måske fordi kunsten føltes mere sårbar end musikken. Mine værker rummer tusindvis af timer i mit eget selskab og følelser, jeg ikke vidste, hvordan jeg ellers skulle udtrykke. At male blev en måde at genvinde kontrollen på, fordi det kun var mig, der havde ansvaret for mine værker.",
+    "en": "As I tried to find my way back to art, I was also trying to hide it. Maybe because art felt much more vulnerable than music. My work holds thousands of hours spent in my own company and feelings I did not know how else to express. Painting became a way to regain control, because I alone was responsible for my work."
   },
   "story.p4": {
-    "da": "Det gik op for mig at jeg lod frygten for folks meninger om mig, styre hvad jeg gjorde.<br>Måske var jeg også bange for at blive set som et mislykket projekt…",
-    "en": "I realised I was letting the fear of what people thought of me control what I did.<br>Maybe I was also afraid of being seen as a failed project…"
-  },
-  "story.p5": {
-    "da": "Men nu giver jeg det et skud, selv om det er super grænseoverskridende 💛💛",
-    "en": "But now I’m giving it a shot, even though it’s really nerve-racking 💛💛"
+    "da": "Jeg har altid været fascineret af naturen og menneskene omkring mig og henter inspiration derfra. Derfor er natur og mennesker også gennemgående temaer i mine værker.",
+    "en": "I have always been fascinated by nature and the people around me, and I draw inspiration from them. That is why nature and people are recurring themes in my work."
   },
   "quote": {
     "da": "“Min kunst er tusindvis af timer brugt i mit eget selskab, følelser jeg ikke anede hvordan jeg kunne få ud på andre måder.”",
@@ -1291,8 +1303,8 @@ const I18N = {
     "en": "The print"
   },
   "process.3p": {
-    "da": "Færdige malerier bliver digitaliseret og trykt i 50 × 70 cm i små oplag. Hvert print signerer og nummererer jeg i hånden.",
-    "en": "Finished paintings are digitised and printed at 50 × 70 cm in small batches. I sign and number every print by hand."
+    "da": "Færdige malerier bliver digitaliseret og trykt i 50 × 70 cm på mat fine art-papir på 230 g/m². Hvert værk udgives i et begrænset oplag, og jeg signerer og nummererer hvert print i hånden.",
+    "en": "Finished paintings are digitised and printed at 50 × 70 cm on matte 230 gsm fine art paper. Each artwork is released in a limited edition, and I sign and number every print by hand."
   },
   "contact.eyebrow": {
     "da": "Kontakt",
@@ -1303,8 +1315,8 @@ const I18N = {
     "en": "Let’s<br><em>talk</em>"
   },
   "contact.p": {
-    "da": "Har du et spørgsmål om et print, en auktion eller en bestilling, eller vil du bare sige hej? Jeg vil meget gerne høre fra dig.",
-    "en": "Whether you have a question about a print, an auction or a commission, or just want to say hello, I’d love to hear from you."
+    "da": "Vil du købe et originalværk, høre om et bestillingsværk eller har du spørgsmål om et print? Skriv til mig via kontaktformularen.",
+    "en": "Interested in an original painting, a commission, or have a question about a print? Send me a message using the contact form."
   },
   "contact.messenger": {
     "da": "Skriv til mig på Facebook",

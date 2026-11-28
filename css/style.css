@@ -155,6 +155,9 @@ section.block { padding: 4rem 0; }
 .btn.light { background: var(--ivory); color: var(--green-dark); border-color: var(--ivory); }
 .btn.light:hover { background: var(--green-pale); border-color: var(--green-pale); }
 .btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+.btn[disabled]:hover { background: var(--green-dark); border-color: var(--green-dark); }
+.btn.coming-soon-label { cursor: default; background: #f4dfc5; border-color: #d4a36f; color: #694522; }
+.btn.coming-soon-label:hover { background: #f4dfc5; border-color: #d4a36f; }
 .btn.block { width: 100%; }
 .text-link { color: var(--green-mid); text-decoration: none; border-bottom: 1px solid var(--green-pale); padding-bottom: 2px; font-size: 0.9rem; letter-spacing: 0.04em; }
 .text-link:hover { border-color: var(--green-mid); }
@@ -363,6 +366,8 @@ section.block { padding: 4rem 0; }
 .mock-paper .ph { display: none; font-family: var(--serif); font-style: italic; color: var(--green-dark); font-size: 1.3rem; }
 .mock-paper.noimg img { display: none; }
 .mock-paper.noimg .ph { display: block; }
+.mock.unframed { aspect-ratio: 5 / 7; padding: 4%; background: linear-gradient(145deg, #eee9df, #dcd4c7); box-shadow: 0 16px 28px rgba(42, 37, 32, 0.16); }
+.mock.unframed .mock-paper { position: relative; inset: auto; width: 100%; height: 100%; padding: 8%; box-shadow: 0 2px 8px rgba(42, 37, 32, 0.12); }
 .print-card h2 { font-family: var(--serif); font-weight: 400; font-size: 2rem; letter-spacing: 0.05em; color: var(--green-dark); line-height: 1.1; }
 .print-card .stock { font-size: 0.9rem; color: var(--text-muted); margin: 0.3rem 0 1.1rem; }
 .print-card .stock.low { color: var(--rose); }
@@ -399,6 +404,10 @@ section.block { padding: 4rem 0; }
 @media (min-width: 800px) { .viewer .art { height: 100%; min-height: 60dvh; } .viewer .art img { max-height: 90dvh; } }
 .viewer .info { padding: 1.5rem var(--gutter) calc(2rem + env(safe-area-inset-bottom, 0px)); display: grid; gap: 1rem; align-content: start; }
 @media (min-width: 800px) { .viewer .info { padding: 2.5rem; overflow-y: auto; max-height: 90dvh; } }
+.viewer .mock { width: 100%; align-self: center; }
+.viewer .view-options { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.viewer .view-options .btn { flex: 1 1 10rem; }
+.viewer .frame-note { padding: 0.75rem 1rem; border-left: 2px solid var(--warm-brown, #a0784e); background: var(--white); font-size: 0.85rem; }
 .viewer h2 { font-family: var(--serif); font-weight: 400; font-size: 2.4rem; letter-spacing: 0.05em; color: var(--green-dark); line-height: 1.05; }
 .viewer p { color: var(--text-muted); line-height: 1.85; }
 .viewer .actions { display: grid; gap: 0.6rem; margin-top: 0.5rem; }
@@ -625,7 +634,9 @@ fieldset.address { gap: 0.9rem; }
 .hero-price { margin-top: 1.1rem; font-size: 0.85rem; letter-spacing: 0.08em; color: rgba(247, 244, 238, 0.85); animation: fadeUp 0.8s 0.75s both; }
 .print-card h3 { font-family: var(--serif); font-weight: 400; font-size: 2rem; letter-spacing: 0.05em; color: var(--green-dark); line-height: 1.1; }
 .print-card .print-desc { font-size: 0.92rem; color: var(--text-muted); line-height: 1.7; margin: 0.5rem 0 1.1rem; }
-.print-card .frame-btn { display: block; width: 100%; border: 0; cursor: zoom-in; font: inherit; color: inherit; }
+.print-card .frame-btn { display: block; position: relative; width: 100%; border: 0; cursor: zoom-in; font: inherit; color: inherit; }
+.image-hint { position: absolute; z-index: 1; bottom: 1rem; left: 50%; transform: translateX(-50%); display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid rgba(247, 244, 238, 0.55); border-radius: 50%; background: rgba(36, 45, 36, 0.92); box-shadow: 0 6px 18px rgba(30, 25, 20, 0.24); color: var(--ivory); pointer-events: none; }
+.image-hint svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
 .print-card .frame-btn:focus-visible { outline-offset: -4px; }
 .variant.single span { display: grid; gap: 0.1rem; }
 .variant.single small { font-size: 0.78rem; color: var(--text-muted); }
