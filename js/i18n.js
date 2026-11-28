@@ -335,8 +335,8 @@ const I18N = {
     "en": "Signed by Laura, packed with care and with you within 10 to 14 days"
   },
   "prints.comingSoon": {
-    "da": "Kommer snart som print – ikke til salg endnu.",
-    "en": "Coming soon as a print — not available yet."
+    "da": "Printet er ikke udgivet endnu. Det kommer snart.",
+    "en": "This print has not been released yet. It is coming soon."
   },
   "trust.return": {
     "da": "14 dages fortrydelsesret",
