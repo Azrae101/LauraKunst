@@ -404,9 +404,14 @@ section.block { padding: 4rem 0; }
 .viewer-inner { display: grid; }
 @media (min-width: 800px) { .viewer { max-height: 90dvh; } .viewer-inner { grid-template-columns: 1fr 1fr; } }
 /* In the viewer the whole picture is always visible */
-.viewer .art { aspect-ratio: auto !important; background: var(--ivory-deep); display: grid; place-items: center; }
-.viewer .art img { width: 100%; height: auto; max-height: 62dvh; object-fit: contain; }
-@media (min-width: 800px) { .viewer .art { height: 100%; min-height: 60dvh; } .viewer .art img { max-height: 90dvh; } }
+/* The picture keeps its own shape and the box around it follows it, so no light band shows beside it */
+.viewer .art { aspect-ratio: auto !important; background: none; display: grid; place-items: center; }
+.viewer .art img { width: auto; max-width: 100%; height: auto; max-height: 62dvh; }
+@media (min-width: 800px) {
+  .viewer-inner { grid-template-columns: auto minmax(320px, 1fr); }
+  .viewer .art { height: 100%; }
+  .viewer .art img { max-width: min(560px, 55vw); max-height: 90dvh; }
+}
 .viewer .info { padding: 1.5rem var(--gutter) calc(2rem + env(safe-area-inset-bottom, 0px)); display: grid; gap: 1rem; align-content: start; }
 @media (min-width: 800px) { .viewer .info { padding: 2.5rem; overflow-y: auto; max-height: 90dvh; } }
 .viewer .mock { width: 100%; align-self: center; }
