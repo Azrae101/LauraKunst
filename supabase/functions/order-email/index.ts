@@ -32,11 +32,21 @@ type Order = {
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 const kr = (n: number) => new Intl.NumberFormat("da-DK").format(n) + " kr.";
 
-async function send(to: string[], subject: string, html: string, replyTo?: string) {
+// A plain-text copy of the e-mail. Mails with only HTML look more like spam, especially to Outlook/Hotmail/live.dk.
+const toText = (html: string) => html
+  .replace(/<a [^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/gi, (_, href, label) => label.includes("@") ? label : `${label}: ${href.replace(/&amp;/g, "&")}`)
+  .replace(/<br\s*\/?>/gi, "\n").replace(/<li[^>]*>/gi, "- ").replace(/<\/(p|h2|li|ul|div)>/gi, "\n")
+  .replace(/<[^>]+>/g, "")
+  .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&")
+  .replace(/[ \t]+/g, " ").replace(/\n /g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+
+// idemKey: Resend refuses a second e-mail with the same key within 24 hours, so a webhook that fires twice
+// (two hooks set up, a retry, a double click) still only sends one e-mail.
+async function send(to: string[], subject: string, html: string, replyTo: string | undefined, idemKey: string) {
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
-    headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ from: FROM, to, subject, html, ...(replyTo ? { reply_to: replyTo } : {}) }),
+    headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json", "Idempotency-Key": idemKey },
+    body: JSON.stringify({ from: FROM, to, subject, html, text: toText(html), ...(replyTo ? { reply_to: replyTo } : {}) }),
   });
   if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
 }
@@ -122,10 +132,12 @@ Deno.serve(async (req) => {
   if (req.headers.get("x-webhook-secret") !== WEBHOOK_SECRET) {
     return new Response("forbidden", { status: 403 });
   }
-  let payload: { type?: string; table?: string; record?: Order };
+  let payload: { type?: string; table?: string; record?: Order; old_record?: Order | null };
   try { payload = await req.json(); } catch { return new Response("bad request", { status: 400 }); }
   if (payload.table !== "orders" || !payload.record) return new Response("ignored");
   if (payload.type === "UPDATE" && !["paid", "cancelled", "shipped"].includes(payload.record.status)) return new Response("ignored");
+  // Only e-mail when the status actually changes (e.g. not when a shipped order is saved again with a tracking number)
+  if (payload.type === "UPDATE" && payload.old_record?.status === payload.record.status) return new Response("ignored");
   if (payload.type !== "INSERT" && payload.type !== "UPDATE") return new Response("ignored");
 
   const o = payload.record;
@@ -134,7 +146,7 @@ Deno.serve(async (req) => {
   
   if (NOTIFY.length && payload.type === "INSERT") {
     const m = toLaura(o);
-    try { await send(NOTIFY, m.subject, m.html, o.email); } catch (e) { errors.push(String(e)); }
+    try { await send(NOTIFY, m.subject, m.html, o.email, `${o.order_code}-new-laura`); } catch (e) { errors.push(String(e)); }
   }
   
   if (SEND_TO_BUYER) {
@@ -146,7 +158,8 @@ Deno.serve(async (req) => {
     } else {
       m = toBuyer(o);
     }
-    if (m) try { await send([o.email], m.subject, m.html, NOTIFY[0]); } catch (e) { errors.push(String(e)); }
+    const kind = isUpdate ? o.status : "new";
+    if (m) try { await send([o.email], m.subject, m.html, NOTIFY[0], `${o.order_code}-${kind}-buyer`); } catch (e) { errors.push(String(e)); }
   }
   
   if (errors.length) { console.error(errors.join("\n")); return new Response(errors.join("\n"), { status: 500 }); }
