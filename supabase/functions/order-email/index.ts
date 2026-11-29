@@ -18,8 +18,8 @@ const WEBHOOK_SECRET = Deno.env.get("WEBHOOK_SECRET") ?? "";
 const FROM = Deno.env.get("FROM_EMAIL") || "Japper studio <onboarding@resend.dev>";
 const SEND_TO_BUYER = (Deno.env.get("SEND_TO_BUYER") ?? "").toLowerCase() === "yes";
 const SITE = "https://japperstudio.dk";
-// PostNord's tracking page; the tracking number is added at the end. Another carrier: set the secret TRACKING_URL.
-const TRACKING_URL = Deno.env.get("TRACKING_URL") || "https://tracking.postnord.com/dk/?id=";
+// GLS's tracking page; the tracking number is added at the end. Another carrier: set the secret TRACKING_URL.
+const TRACKING_URL = Deno.env.get("TRACKING_URL") || "https://gls-group.com/DK/da/find-pakke?match=";
 const MOBILEPAY = "+45 93 96 30 60";
 
 type Line = { qty: number; title: string; unit_price?: number };
@@ -92,7 +92,7 @@ function toBuyerPaymentConfirmed(o: Order) {
     <p>Hej ${esc(o.name.split(" ")[0])},</p>
     <p>Tak! Vi har modtaget din betaling på ${kr(o.total)} for ordre <b>${esc(o.order_code)}</b>.</p>
     ${itemsHtml(o)}
-    <p><b>Dine prints bliver gjort klar til forsendelse og skal være hos dig inden for 10-14 dage.</b> Med forbehold for, at de selvfølgelig også kan blive sendt tidligere.</p>
+    <p><b>Dine prints bliver sendt med GLS og vil blive leveret inden for 10-14 dage.</b></p>
     <p>Du får besked på denne e-mail, når dine prints er sendt.</p>
     <p>Spørgsmål? Svar bare på denne mail.</p>`);
   return { subject, html };
@@ -119,9 +119,9 @@ function toBuyerShipped(o: Order) {
     <p>Hej ${esc(o.name.split(" ")[0])},</p>
     <p>Godt nyt! Dine prints fra ordre <b>${esc(o.order_code)}</b> er blevet sendt.</p>
     ${itemsHtml(o)}
-    <p><b>Forsendelse:</b> De skulle være hos dig inden for 10-14 dage, måske før.</p>
+    <p><b>Forsendelse:</b> De vil blive leveret inden for 10-14 dage.</p>
     ${o.tracking
-      ? `<p>Pakken er sendt med PostNord. Trackingnummer: <code style="background:#f4efe4;padding:3px 6px">${esc(o.tracking)}</code></p>
+      ? `<p>Pakken er sendt med GLS. Trackingnummer: <code style="background:#f4efe4;padding:3px 6px">${esc(o.tracking)}</code></p>
          <p style="margin-top:14px"><a href="${esc(TRACKING_URL + encodeURIComponent(o.tracking))}" style="background:#2d3d2e;color:#f7f4ee;padding:11px 18px;text-decoration:none;display:inline-block">Følg din pakke</a></p>`
       : ""}
     <p>Spørgsmål? Svar bare på denne mail.</p>`);

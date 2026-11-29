@@ -297,7 +297,7 @@ function renderOrders() {
           <span class="lbl">Skal betale</span>
           <div class="o-amount">${kr(o.total)}</div>
           ${o.paid_at ? `<p class="fineprint">Betalt ${esc(when(o.paid_at))}</p>` : ""}
-          ${o.tracking ? `<p class="fineprint">Tracking: <a href="https://tracking.postnord.com/dk/?id=${encodeURIComponent(o.tracking)}" target="_blank" rel="noopener"><b>${esc(o.tracking)}</b></a> (PostNord)</p>` : ""}
+          ${o.tracking ? `<p class="fineprint">Tracking: <a href="https://gls-group.com/DK/da/find-pakke?match=${encodeURIComponent(o.tracking)}" target="_blank" rel="noopener"><b>${esc(o.tracking)}</b></a> (GLS)</p>` : ""}
         </div>
       </div>
       <div class="o-actions">${actionsFor(o)}</div>
