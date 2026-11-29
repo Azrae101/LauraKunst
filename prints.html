@@ -261,8 +261,7 @@ const viewer = $("#viewer");
 function renderViewer() {
   if (!shown) return;
   const a = artById(shown.id), p = printFor(a.id);
-  const image = a.id === "will-you-catch-me" ? printMockupHTML(a) : artHTML(a);
-  $("#viewer-inner").innerHTML = `${image}
+  $("#viewer-inner").innerHTML = `${artHTML(a)}
     <div class="info">
       <h2>${esc(a.title)}</h2>
       <p>${esc(L(a.description))}</p>
