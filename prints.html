@@ -25,7 +25,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="images/general/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="images/general/favicon-192.png">
   <link rel="apple-touch-icon" href="images/general/apple-touch-icon.png">
-  <link rel="stylesheet" href="css/style.css?v=20261129a">
+  <link rel="stylesheet" href="css/style.css?v=20261130a">
 </head>
 <body data-title="meta.prints">
 
@@ -146,7 +146,7 @@ function renderPrints() {
   ];
   grid.innerHTML = cardArtworks.map(a => {
     const p = printFor(a.id);
-    if (!p) return `<article class="print-card" id="print-${esc(a.id)}">
+    if (!p) return `<article class="print-card is-soon" id="print-${esc(a.id)}">
       <button class="frame frame-btn" type="button" data-art="${esc(a.id)}" aria-label="${esc(a.title)}. ${t("prints.zoomHint")}">${printMockupHTML(a)}${printZoomHint()}</button>
       <h3>${esc(a.title)}</h3>
       <p class="print-desc">${esc(L(a.description))}</p>
