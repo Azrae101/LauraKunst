@@ -415,13 +415,18 @@ begin
 end $$;
 
 grant execute on function auction_state() to anon;
-grant execute on function place_bid(text, text, text, text, integer) to anon;
+-- Bids and "notify me" sign-ups are switched off while the auction and the sign-up form are hidden
+-- (showAuction: false in js/config.js), so bots cannot use them behind the site's back.
+-- When the auction comes back: change these two revokes to
+--   grant execute on function place_bid(text, text, text, text, integer) to anon;
+--   grant execute on function join_waitlist(text, text) to anon;
+revoke execute on function place_bid(text, text, text, text, integer) from public, anon, authenticated;
+revoke execute on function join_waitlist(text, text) from public, anon, authenticated;
 -- place_order is NOT open to the browser: orders go through the place-order Edge Function, which checks
 -- the captcha first (see "Captcha at checkout" in LÆS-MIG.txt). Without the captcha set up, change this to
 --   grant execute on function place_order(text, text, text, text, text, jsonb, text) to anon;
 revoke execute on function place_order(text, text, text, text, text, jsonb, text) from public, anon, authenticated;
 grant execute on function place_order(text, text, text, text, text, jsonb, text) to service_role;
-grant execute on function join_waitlist(text, text) to anon;
 grant execute on function order_status(text, text) to anon;
 grant execute on function cancel_order(text, text) to anon;
 grant execute on function shop_state() to anon, authenticated;

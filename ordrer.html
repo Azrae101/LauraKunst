@@ -2,6 +2,10 @@
 <html lang="da">
 <head>
   <meta charset="UTF-8">
+  <!-- The page may not be shown inside another site's frame (clickjacking). GitHub Pages cannot send the
+       X-Frame-Options header, so: hidden until we know it is not in a frame. -->
+  <style id="no-frame">html { display: none !important; }</style>
+  <script>if (window.self === window.top) document.getElementById("no-frame").remove(); else window.top.location = window.self.location.href;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light only">
   <meta name="theme-color" content="#f7f4ee">

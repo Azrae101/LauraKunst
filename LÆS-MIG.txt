@@ -33,8 +33,13 @@ WHAT IS WHERE
   supabase-setup.sql the database (paste it into Supabase, see below)
   supabase-opdatering-2026-11.sql   a one-time update for a database made before november 2026 (see "Update november 2026")
   supabase-opdatering-2026-11-28.sql   disables VESTIGE and WILL YOU CATCH ME? as prints without affecting existing orders
+  supabase-opdatering-2026-11-30.sql   closes bids and "notify me" sign-ups in the database while they are hidden on the site
   CNAME              tells GitHub Pages the site's address (japperstudio.dk). Do not delete it.
   FREMTIDIGE-IDEER.txt   things that are built but switched off, and ideas for later
+  _config.yml        files that stay in GitHub but are NOT put on the website (the .sql files, these notes, supabase/).
+                     Add a file there if it should not be public on japperstudio.dk
+  robots.txt, sitemap.xml   help Google find the pages. Add a page to sitemap.xml if a new public page is made
+  Only put pictures in images/ that the site uses: everything in the folder can be downloaded by anyone
 
 
 GETTING IT FULLY LIVE (shop, orders and contact form)

@@ -1,0 +1,8 @@
+# GitHub Pages builds the site with Jekyll. Files listed here stay in the repository
+# but are NOT published on japperstudio.dk (notes, database setup, server code).
+# robots.txt must NOT be listed here.
+exclude:
+  - "*.sql"
+  - "LÆS-MIG.txt"
+  - "FREMTIDIGE-IDEER.txt"
+  - supabase

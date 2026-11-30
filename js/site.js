@@ -35,6 +35,8 @@ function applyLang() {
   document.documentElement.lang = LANG;
   $$("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
   $$("[data-i18n-html]").forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
+  // Links marked data-ig in a text go to Laura's Instagram (the address is in js/config.js)
+  $$("a[data-ig]").forEach(a => { a.href = CONFIG.contact.instagram.url; });
   $$("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
   $$("[data-i18n-aria]").forEach(el => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
   if (document.body.dataset.title) document.title = t(document.body.dataset.title);

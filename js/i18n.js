@@ -1007,8 +1007,8 @@ const I18N = {
     "en": "Coming <em>soon</em>"
   },
   "soon.p": {
-    "da": "Det arbejder jeg på lige nu. Følg med på Instagram for at se, hvornår det er klar.",
-    "en": "This is what I’m working on right now. Follow along on Instagram to see when it’s ready."
+    "da": "Det arbejder jeg på lige nu. Følg med på <a data-ig target=\"_blank\" rel=\"noopener\">Instagram</a> for at se, hvornår det er klar.",
+    "en": "This is what I’m working on right now. Follow along on <a data-ig target=\"_blank\" rel=\"noopener\">Instagram</a> to see when it’s ready."
   },
   "soon.tag": {
     "da": "Kommer snart",

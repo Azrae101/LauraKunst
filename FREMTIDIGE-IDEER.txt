@@ -8,6 +8,8 @@ Alt herunder kan slås til igen uden at skrive ny kode, medmindre andet står.
    Skal på sigt ligge på auction.net og indlejres på siden.
    Slå til igen: i js/config.js sæt  showAuction: true
    Så kommer menupunktet, auktionssiden, "Byd på originalen"-knapperne og auktionsteksterne tilbage.
+   Hvis budene skal ske på denne side (ikke auction.net): åbn også for bud i databasen, se kommentaren
+   ved "place_bid" nederst i supabase-setup.sql (og join_waitlist for "Giv mig besked").
    Når auction.net er klar, kan deres indlejringskode sættes ind i auction.html.
 
 
