@@ -88,6 +88,46 @@
     .link-btn.del { color: var(--err); margin-left: auto; }
     .o-actions:empty { display: none; }   /* sent orders have no buttons, so no empty bar */
     .track { flex: 1 1 200px; min-height: 46px; padding: 0 0.9rem; border: 1px solid var(--line); background: var(--white); font: inherit; font-size: 0.9rem; }
+
+    /* Ordrer / Statistik switch under the heading */
+    .views { display: flex; gap: 0; margin-bottom: 1.6rem; border-bottom: 1px solid var(--line); }
+    .view-btn { min-height: 46px; padding: 0 1.1rem; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; cursor: pointer;
+      font: inherit; font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-muted); }
+    .view-btn[aria-selected="true"] { color: var(--green-dark); border-bottom-color: var(--green-dark); }
+
+    /* ---------- Statistics ---------- */
+    .st-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem 1rem; margin-bottom: 1.2rem; }
+    .st-tools .fineprint { margin: 0; }
+    .tile small { font-size: 0.8rem; color: var(--text-muted); }
+    .tile small.up { color: var(--ok); }
+    .tile small.down { color: var(--warm-brown); }
+    .st-card { background: var(--white); border: 1px solid var(--line); padding: 1.1rem 1.2rem 1.2rem; }
+    .st-card h2 { font-family: var(--serif); font-weight: 400; font-size: 1.45rem; color: var(--green-dark); line-height: 1.15; margin-bottom: 0.2rem; }
+    .st-card > p.fineprint { margin-bottom: 0.9rem; }
+    .st-grid { display: grid; gap: 1rem; margin-top: 1rem; }
+    @media (min-width: 760px) { .st-grid { grid-template-columns: 1fr 1fr; } }
+
+    /* Bar chart: visitors per day */
+    .chart { position: relative; }
+    .chart svg { display: block; width: 100%; height: 220px; overflow: visible; }
+    .chart .grid line { stroke: var(--line); stroke-width: 1; }
+    .chart .grid text, .chart .xlab { font-family: var(--sans); font-size: 11px; fill: var(--text-muted); font-variant-numeric: lining-nums tabular-nums; }
+    .chart .bar { fill: var(--green-mid); }
+    .chart .bar.today { fill: var(--green-light); }
+    .chart .hit { fill: transparent; cursor: default; }
+    .chart .hit:hover + .bar, .chart .hit.on + .bar { fill: var(--green-dark); }
+    .chart-tip { position: absolute; pointer-events: none; transform: translate(-50%, calc(-100% - 10px)); background: var(--green-dark); color: var(--ivory);
+      padding: 0.45rem 0.7rem; font-size: 0.8rem; line-height: 1.4; white-space: nowrap; box-shadow: 0 6px 16px rgba(30, 25, 20, 0.18); font-variant-numeric: lining-nums; }
+    .chart-tip b { font-weight: 500; }
+
+    /* Ranked lists with a thin bar behind each row */
+    .rank { list-style: none; display: grid; gap: 0.35rem; }
+    .rank li { position: relative; display: flex; justify-content: space-between; gap: 1rem; padding: 0.45rem 0.6rem; font-size: 0.9rem; isolation: isolate; }
+    .rank li::before { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w); background: var(--green-pale); opacity: 0.55; border-radius: 0 4px 4px 0; z-index: -1; }
+    .rank li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rank li b { font-weight: 500; font-variant-numeric: lining-nums tabular-nums; }
+    .rank .none { color: var(--text-muted); font-size: 0.9rem; }
+    .st-note { margin-top: 1.4rem; }
   </style>
 </head>
 <body>
@@ -120,7 +160,7 @@
     <!-- Orders -->
     <div id="app" hidden>
       <div class="admin-head">
-        <h1>Ordrer <em>&amp; betalinger</em></h1>
+        <h1>Ordrer <em>&amp; statistik</em></h1>
         <div class="who">
           <span>Logget ind som <b id="who"></b></span>
           <button class="link-btn" type="button" id="refresh">Opdatér</button>
@@ -129,20 +169,42 @@
           <button class="link-btn" type="button" id="logout">Log ud</button>
         </div>
       </div>
-      <div class="tiles" id="tiles"></div>
-      <div class="toolbar">
-        <div class="tabs" id="tabs" role="group" aria-label="Vis ordrer"></div>
-        <input class="search" id="search" type="search" placeholder="Søg på navn, e-mail eller ordrenummer" aria-label="Søg">
+      <div class="views" role="tablist" aria-label="Vælg visning">
+        <button class="view-btn" type="button" role="tab" id="tab-orders" aria-controls="panel-orders" aria-selected="true" data-view="orders">Ordrer</button>
+        <button class="view-btn" type="button" role="tab" id="tab-stats" aria-controls="panel-stats" aria-selected="false" data-view="stats">Statistik</button>
       </div>
-      <p class="msg" id="app-msg" role="status"></p>
-      <div class="orders" id="orders"></div>
+
+      <div id="panel-orders" role="tabpanel" aria-labelledby="tab-orders">
+        <div class="tiles" id="tiles"></div>
+        <div class="toolbar">
+          <div class="tabs" id="tabs" role="group" aria-label="Vis ordrer"></div>
+          <input class="search" id="search" type="search" placeholder="Søg på navn, e-mail eller ordrenummer" aria-label="Søg">
+        </div>
+        <p class="msg" id="app-msg" role="status"></p>
+        <div class="orders" id="orders"></div>
+      </div>
+
+      <!-- Visitor statistics (counted without cookies, see supabase-opdatering-2026-11-30-statistik.sql) -->
+      <div id="panel-stats" role="tabpanel" aria-labelledby="tab-stats" hidden>
+        <div class="st-tools">
+          <div class="tabs" id="st-range" role="group" aria-label="Periode">
+            <button class="tab" type="button" data-days="7" aria-pressed="false">7 dage</button>
+            <button class="tab" type="button" data-days="30" aria-pressed="true">30 dage</button>
+            <button class="tab" type="button" data-days="90" aria-pressed="false">90 dage</button>
+            <button class="tab" type="button" data-days="365" aria-pressed="false">1 år</button>
+          </div>
+        </div>
+        <p class="msg" id="st-msg" role="status"></p>
+        <div id="st-body"></div>
+        <p class="fineprint st-note">Tællet uden cookies og uden at gemme IP-adresser. En besøgende er én person på én dag, så kommer den samme person igen i morgen, tæller de som et nyt besøg. Dine egne besøg tælles ikke, når du har været logget ind her på den enhed. Robotter og søgemaskiner er sorteret fra.</p>
+      </div>
     </div>
   </div>
 </main>
 
 <script src="js/config.js?v=20261128c"></script>
 <script src="js/i18n.js?v=20261130a"></script>
-<script src="js/site.js?v=20261128d"></script>
+<script src="js/site.js?v=20261130a"></script>
 <script>
 /* ---------- Log in with a link sent by e-mail (Supabase Auth), and talk to the database as that person ---------- */
 const BASE = (CONFIG.supabaseUrl || "").replace(/\/$/, ""), KEY = CONFIG.supabaseAnonKey;
@@ -337,12 +399,12 @@ $("#refresh").addEventListener("click", async (e) => {
   const b = e.currentTarget;
   if (b.disabled) return;
   b.disabled = true; b.classList.add("busy"); b.textContent = "Opdaterer…";
-  const started = Date.now(), ok = await load();
+  const started = Date.now(), ok = view === "stats" ? await loadStats() : await load();
   // Show the spinner at least a moment, so a fast answer still looks like something happened
   await new Promise(r => setTimeout(r, Math.max(0, 450 - (Date.now() - started))));
   b.classList.remove("busy"); b.classList.add(ok ? "done" : "failed");
   b.textContent = ok ? `Opdateret ✓ ${new Date().toLocaleTimeString("da-DK", { hour: "2-digit", minute: "2-digit" })}` : "Fejl, prøv igen";
-  if (ok) toast(`${orders.length} ordre${orders.length === 1 ? "" : "r"} hentet`);
+  if (ok) toast(view === "stats" ? "Statistikken er opdateret" : `${orders.length} ordre${orders.length === 1 ? "" : "r"} hentet`);
   setTimeout(() => { b.classList.remove("done", "failed"); b.textContent = "Opdatér"; b.disabled = false; }, 2000);
 });
 /* Delete one order completely */
@@ -424,6 +486,175 @@ $("#purge").addEventListener("click", async () => {
     toast("Det lykkedes ikke. Er opdateringen i Supabase kørt? (supabase-opdatering-2026-11.sql)");
   }
 });
+
+/* ---------- Ordrer / Statistik switch ---------- */
+let view = "orders";
+$(".views").addEventListener("click", e => {
+  const b = e.target.closest("[data-view]"); if (!b || b.dataset.view === view) return;
+  view = b.dataset.view;
+  $$(".view-btn").forEach(x => x.setAttribute("aria-selected", x.dataset.view === view));
+  $("#panel-orders").hidden = view !== "orders";
+  $("#panel-stats").hidden = view !== "stats";
+  if (view === "stats") loadStats();
+});
+
+/* ---------- Statistics ---------- */
+let stats = null, stDays = 30;
+const nf = new Intl.NumberFormat("da-DK");
+const PAGE_NAMES = {
+  "/index.html": "Forside", "/prints.html": "Prints", "/museum.html": "Portefølje", "/auction.html": "Auktion",
+  "/betingelser.html": "Betingelser & privatliv", "/404.html": "Side ikke fundet (404)"
+};
+const pageName = (p) => PAGE_NAMES[p] || p;
+function refName(r) {
+  if (!r) return "Direkte eller ukendt";
+  if (/(^|\.)google\./.test(r)) return "Google";
+  if (/(^|\.)bing\.com$/.test(r)) return "Bing";
+  if (/(^|\.)duckduckgo\.com$/.test(r)) return "DuckDuckGo";
+  if (/(^|\.)instagram\.com$/.test(r)) return "Instagram";
+  if (/(^|\.)facebook\.com$/.test(r)) return "Facebook";
+  if (/(^|\.)tiktok\.com$/.test(r)) return "TikTok";
+  if (/(^|\.)pinterest\./.test(r)) return "Pinterest";
+  return r;
+}
+const DEVICE = { mobil: "Mobil", tablet: "Tablet", computer: "Computer" };
+const LANGS = { da: "Dansk", en: "Engelsk" };
+
+async function loadStats() {
+  const msg = $("#st-msg");
+  if (!stats) $("#st-body").innerHTML = `<p class="empty">Henter statistik…</p>`;
+  try {
+    stats = await rpc("admin_stats", { p_days: stDays });
+    msg.textContent = ""; msg.className = "msg";
+    renderStats();
+    return true;
+  } catch (err) {
+    if (err.message === "LOGIN") { show(); return false; }
+    msg.className = "msg err";
+    msg.textContent = err.message === "NOT_ADMIN" ? `${myEmail()} har ikke adgang til statistikken.`
+      : /admin_stats/.test(err.message) ? "Statistikken er ikke sat op endnu: kør supabase-opdatering-2026-11-30-statistik.sql i Supabase (SQL Editor)."
+      : `Kunne ikke hente statistikken. (Fejl fra databasen: ${err.message})`;
+    $("#st-body").innerHTML = "";
+    return false;
+  }
+}
+
+$("#st-range").addEventListener("click", e => {
+  const b = e.target.closest("[data-days]"); if (!b) return;
+  stDays = +b.dataset.days;
+  $$("#st-range [data-days]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  loadStats();
+});
+
+// "+12 % mod de 30 dage før" (nothing when there is nothing to compare with)
+function change(now, before) {
+  if (!before) return "";
+  const p = Math.round((now - before) / before * 100);
+  const word = stDays === 365 ? "året før" : `de ${stDays} dage før`;
+  return `<small class="${p > 0 ? "up" : p < 0 ? "down" : ""}">${p > 0 ? "+" : ""}${p} % mod ${word}</small>`;
+}
+
+function rankList(rows, label, value) {
+  const max = Math.max(1, ...rows.map(value));
+  return rows.length
+    ? `<ul class="rank">${rows.map(r => `<li style="--w:${Math.max(2, value(r) / max * 100).toFixed(1)}%"><span>${esc(label(r))}</span><b>${nf.format(value(r))}</b></li>`).join("")}</ul>`
+    : `<p class="none">Ingen besøg i perioden.</p>`;
+}
+
+function renderStats() {
+  const s = stats; if (!s) return;
+  const t = s.total, b = s.before;
+  const perVisit = t.visitors ? (t.views / t.visitors).toLocaleString("da-DK", { maximumFractionDigits: 1 }) : "0";
+  const share = (k) => { const all = s.devices.reduce((n, d) => n + d.visitors, 0); const d = s.devices.find(x => x.device === k); return all && d ? Math.round(d.visitors / all * 100) : 0; };
+  $("#st-body").innerHTML = `
+    <div class="tiles">
+      <div class="tile"><span>Besøgende</span><b>${nf.format(t.visitors)}</b>${change(t.visitors, b.visitors)}</div>
+      <div class="tile"><span>Sidevisninger</span><b>${nf.format(t.views)}</b>${change(t.views, b.views)}</div>
+      <div class="tile"><span>Besøgende i dag</span><b>${nf.format(s.today.visitors)}</b><small>${nf.format(s.today.views)} sidevisninger</small></div>
+      <div class="tile"><span>Sider pr. besøg</span><b>${perVisit}</b><small>${share("mobil")} % på mobil</small></div>
+    </div>
+    <section class="st-card">
+      <h2>Besøgende pr. ${s.days > 90 ? "uge" : "dag"}</h2>
+      <p class="fineprint">Hold musen over (eller tryk på) en søjle for at se tallet.</p>
+      <div class="chart" id="chart"></div>
+    </section>
+    <div class="st-grid">
+      <section class="st-card"><h2>Mest besøgte sider</h2><p class="fineprint">Besøgende pr. side</p>
+        ${rankList(s.pages, r => pageName(r.path), r => r.visitors)}</section>
+      <section class="st-card"><h2>Hvor de kommer fra</h2><p class="fineprint">Den side, de trykkede på et link fra</p>
+        ${rankList(mergeRefs(s.referrers), r => r.name, r => r.visitors)}</section>
+      <section class="st-card"><h2>Enheder</h2><p class="fineprint">Besøgende</p>
+        ${rankList(s.devices, r => DEVICE[r.device] || "Ukendt", r => r.visitors)}</section>
+      <section class="st-card"><h2>Sprog på siden</h2><p class="fineprint">Besøgende</p>
+        ${rankList(s.langs, r => LANGS[r.lang] || "Ukendt", r => r.visitors)}</section>
+    </div>`;
+  drawChart();
+}
+// google.dk and google.com etc. become one "Google" line
+function mergeRefs(rows) {
+  const m = new Map();
+  rows.forEach(r => { const n = refName(r.referrer); m.set(n, (m.get(n) || 0) + r.visitors); });
+  return [...m].map(([name, visitors]) => ({ name, visitors })).sort((a, b) => b.visitors - a.visitors);
+}
+
+/* One series, one green. Bars grow from the baseline with rounded tops; today is lighter (the day isn't over).
+   Over 90 days the days are added up per week, so the bars don't get too thin. */
+function drawChart() {
+  const box = $("#chart"); if (!box || !stats) return;
+  let pts = stats.daily.map(d => ({ day: d.day, from: d.day, to: d.day, v: d.visitors, views: d.views }));
+  const weekly = stats.days > 90;
+  if (weekly) {
+    const w = [];
+    for (let i = pts.length; i > 0; i -= 7) {
+      const part = pts.slice(Math.max(0, i - 7), i);
+      w.unshift({ from: part[0].day, to: part[part.length - 1].day, v: part.reduce((n, p) => n + p.v, 0), views: part.reduce((n, p) => n + p.views, 0) });
+    }
+    pts = w;
+  }
+  const W = Math.max(280, box.clientWidth), H = 220, L = 34, R = 6, T = 10, B = 26;
+  const pw = W - L - R, ph = H - T - B;
+  const rawMax = Math.max(1, ...pts.map(p => p.v));
+  const step = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000].find(s => rawMax / s <= 4) || Math.ceil(rawMax / 4);
+  const max = Math.ceil(rawMax / step) * step;
+  const y = (v) => T + ph - v / max * ph;
+  const slot = pw / pts.length, gap = pts.length > 60 ? 1 : 2, bw = Math.max(1, slot - gap);
+  const r = Math.min(4, bw / 2);
+  const fmt = (iso, o) => new Date(iso + "T12:00:00").toLocaleDateString("da-DK", o);
+  const short = { day: "numeric", month: "short" };
+  const label = (p) => weekly ? `${fmt(p.from, short)} – ${fmt(p.to, short)}` : fmt(p.day, { weekday: "short", day: "numeric", month: "short" });
+  let grid = "";
+  for (let v = 0; v <= max; v += step) grid += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${nf.format(v)}</text>`;
+  const today = stats.daily[stats.daily.length - 1]?.day;
+  const bars = pts.map((p, i) => {
+    const x = L + i * slot + gap / 2, top = y(p.v), base = T + ph, h = base - top;
+    const shape = h <= 0 ? "" : h < r
+      ? `M${x},${base}V${top}H${x + bw}V${base}Z`
+      : `M${x},${base}V${top + r}Q${x},${top} ${x + r},${top}H${x + bw - r}Q${x + bw},${top} ${x + bw},${top + r}V${base}Z`;
+    return `<rect class="hit" data-i="${i}" x="${L + i * slot}" y="${T}" width="${slot}" height="${ph}"></rect><path class="bar${!weekly && p.day === today ? " today" : ""}" d="${shape}"></path>`;
+  }).join("");
+  // three date labels: first, middle, last
+  const marks = [...new Set([0, Math.floor((pts.length - 1) / 2), pts.length - 1])];
+  const xl = marks.map(i => `<text class="xlab" x="${L + i * slot + slot / 2}" y="${H - 6}" text-anchor="${i === 0 ? "start" : i === pts.length - 1 ? "end" : "middle"}">${fmt(weekly ? pts[i].from : pts[i].day, short)}</text>`).join("");
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Besøgende pr. ${weekly ? "uge" : "dag"}, de sidste ${stats.days} dage. Højeste: ${nf.format(rawMax)}.">
+    <g class="grid">${grid}</g>${bars}${xl}</svg><div class="chart-tip" hidden></div>`;
+  const tip = box.querySelector(".chart-tip");
+  const showTip = (el) => {
+    box.querySelectorAll(".hit.on").forEach(h => h.classList.remove("on"));
+    if (!el) { tip.hidden = true; return; }
+    const p = pts[+el.dataset.i]; el.classList.add("on");
+    const sx = box.clientWidth / W;
+    tip.innerHTML = `${esc(label(p))}<br><b>${nf.format(p.v)}</b> besøgende · ${nf.format(p.views)} sidevisninger`;
+    tip.hidden = false;
+    const cx = (+el.getAttribute("x") + slot / 2) * sx;
+    tip.style.left = Math.min(box.clientWidth - tip.offsetWidth / 2, Math.max(tip.offsetWidth / 2, cx)) + "px";
+    tip.style.top = y(p.v) * sx + "px";
+  };
+  box.onmouseover = e => showTip(e.target.closest(".hit"));
+  box.onmouseleave = () => showTip(null);
+  box.onclick = e => showTip(e.target.closest(".hit"));
+}
+let chartW = 0;
+addEventListener("resize", () => { const c = $("#chart"); if (c && c.clientWidth !== chartW) { chartW = c.clientWidth; drawChart(); } });
 
 function show() {
   $("#no-db").hidden = !!BASE;

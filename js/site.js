@@ -243,7 +243,8 @@ function remoteApi() {
       : rpc("place_order", { p_name: o.name, p_email: o.email, p_phone: o.phone, p_address: o.address, p_delivery: o.delivery, p_items: o.items, p_plan: o.plan || "full" }),
     status: (code, email) => rpc("order_status", { p_code: code, p_email: email }),
     cancel: (code, email) => rpc("cancel_order", { p_code: code, p_email: email }),
-    notify: (email, topic) => rpc("join_waitlist", { p_email: email, p_topic: topic })
+    notify: (email, topic) => rpc("join_waitlist", { p_email: email, p_topic: topic }),
+    track: (v) => call("/rest/v1/rpc/track_view", { method: "POST", keepalive: true, body: JSON.stringify(v) })
   };
 }
 
@@ -388,6 +389,31 @@ function demoSoldToday(orders) {
 }
 
 const api = LIVE ? remoteApi() : demoApi();
+
+/* ---------- Visitor statistics (shown on ordrer.html) ----------
+   No cookies and nothing saved in the browser: one small message per page view with the page, the site the
+   visitor came from (only its name), the kind of device and the language. The database counts visitors
+   without keeping IP addresses (see supabase-opdatering-2026-11-30-statistik.sql).
+   Not counted: the order page, local testing, automated browsers, and anyone who has logged in to
+   ordrer.html on this device (so Laura's own visits don't count). */
+(function countView() {
+  if (!LIVE || !api.track || navigator.webdriver) return;
+  if (!/^https?:$/.test(location.protocol) || /^(localhost|127\.|192\.168\.|\[::1\])/.test(location.hostname)) return;
+  if (/ordrer\.html$/.test(location.pathname)) return;
+  try { if (localStorage.getItem("lk-admin-session")) return; } catch {}
+  const path = document.body.dataset.title === "meta.404"
+    ? "/404.html"
+    : (location.pathname.replace(/\/$/, "/index.html") || "/index.html");
+  // Where they came from: another site's name, or the app (Instagram and Facebook often send no referrer)
+  let ref = "";
+  try { const r = document.referrer && new URL(document.referrer); if (r && r.hostname !== location.hostname) ref = r.hostname.replace(/^(www|m|l|lm)\./, ""); } catch {}
+  const ua = navigator.userAgent;
+  if (!ref) ref = /Instagram/i.test(ua) ? "instagram.com" : /FBAN|FBAV/i.test(ua) ? "facebook.com" : /TikTok|musical_ly|BytedanceWebview/i.test(ua) ? "tiktok.com" : "";
+  try { ref = ref || (new URLSearchParams(location.search).get("utm_source") || ""); } catch {}
+  const touch = matchMedia("(pointer: coarse)").matches, w = Math.min(screen.width, screen.height);
+  const device = touch ? (w >= 600 ? "tablet" : "mobil") : "computer";
+  api.track({ p_path: path, p_ref: ref.slice(0, 80), p_device: device, p_lang: typeof LANG === "string" ? LANG : "da" }).catch(() => {});
+})();
 
 /* ---------- Basket ---------- */
 let printsCache = [];
