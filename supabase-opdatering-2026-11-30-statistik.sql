@@ -219,3 +219,10 @@ revoke execute on function track_event(text, text, boolean) from public;
 grant execute on function track_event(text, text, boolean) to anon, authenticated;
 revoke execute on function admin_stats(integer, text) from public, anon;
 grant execute on function admin_stats(integer, text) to authenticated;
+
+-- One-time fix: visits from before the country was counted have no country. The site had only been shared
+-- in Danish media until then, so they are set to Denmark. "Before" = before the first visit that got a
+-- country, so later unknown visits stay unknown. (Nothing happens if no visit has a country yet.)
+update page_views set country = 'DK'
+ where country is null
+   and at < (select min(at) from page_views where country is not null);
