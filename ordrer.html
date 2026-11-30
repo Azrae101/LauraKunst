@@ -139,6 +139,22 @@
     /* latest visits */
     .st-recent { margin-top: 1rem; }
     .st-own { background: var(--ivory); border-style: dashed; }
+    .recent tr.ev td { color: var(--text-muted); font-style: italic; }
+    /* From visit to order */
+    .funnel { margin-bottom: 1.6rem; }
+    .fsteps { list-style: none; display: grid; gap: 0.55rem; margin-top: 0.4rem; }
+    .fsteps li { display: grid; grid-template-columns: minmax(9rem, 15rem) 1fr 3.5rem 3.8rem; align-items: center; gap: 0.8rem; font-size: 0.9rem; }
+    .fsteps .fbar { height: 14px; background: var(--ivory); border-radius: 0 4px 4px 0; overflow: hidden; }
+    .fsteps .fbar i { display: block; height: 100%; background: var(--green-mid); border-radius: 0 4px 4px 0; }
+    .fsteps li:last-child .fbar i { background: var(--green-dark); }
+    .fsteps b { font-weight: 500; text-align: right; font-variant-numeric: lining-nums tabular-nums; }
+    .fsteps small { color: var(--text-muted); font-size: 0.8rem; text-align: right; font-variant-numeric: lining-nums tabular-nums; }
+    @media (max-width: 559px) {
+      .fsteps li { grid-template-columns: 1fr auto auto; gap: 0.2rem 0.7rem; }
+      .fsteps .fl { grid-column: 1 / -1; }
+      .fsteps .fbar { grid-column: 1; grid-row: 2; }
+    }
+    .fitems { margin-top: 1.2rem; max-height: none; }
     .st-own h2 em { font-style: italic; color: var(--text-muted); font-size: 0.8em; }
     .st-own .recent th { background: var(--ivory); }
     .recent-wrap { overflow-x: auto; max-height: 460px; overflow-y: auto; border-top: 1px solid var(--line); }
@@ -223,7 +239,7 @@
 
 <script src="js/config.js?v=20261128c"></script>
 <script src="js/i18n.js?v=20261130a"></script>
-<script src="js/site.js?v=20261130b"></script>
+<script src="js/site.js?v=20261130c"></script>
 <script>
 /* ---------- Log in with a link sent by e-mail (Supabase Auth), and talk to the database as that person ---------- */
 const BASE = (CONFIG.supabaseUrl || "").replace(/\/$/, ""), KEY = CONFIG.supabaseAnonKey;
@@ -621,6 +637,7 @@ function renderStats() {
       <div class="tile"><span>Besøgende i dag</span><b>${nf.format(s.today.visitors)}</b><small>${nf.format(s.today.views)} sidevisninger</small></div>
       <div class="tile"><span>Sider pr. besøg</span><b>${perVisit}</b><small>${share("mobil")} % på mobil</small></div>
     </div>
+    ${s.funnel ? funnelHTML(s) : ""}
     ${filter}
     <section class="st-card">
       <h2>Besøgende pr. ${s.days > 90 ? "uge" : "dag"}</h2>
@@ -638,10 +655,14 @@ function renderStats() {
       <section class="st-card"><h2>Enheder og sprog</h2><p class="fineprint">Besøgende (hele siden)</p>
         ${rankList([...s.devices.map(r => ({ n: DEVICE[r.device] || "Ukendt enhed", v: r.visitors })),
                     ...s.langs.map(r => ({ n: (LANGS[r.lang] || "Ukendt") + " sprog", v: r.visitors }))], r => r.n, r => r.v)}</section>
+      ${s.countries ? `<section class="st-card"><h2>Lande</h2><p class="fineprint">Besøgende (hele siden). Ud fra netværket eller browserens tidszone, så "Ukendt" er dem, vi ikke kunne se det for.</p>
+        ${rankList(s.countries, r => countryName(r.country), r => r.visitors)}</section>` : ""}
+      ${s.social ? `<section class="st-card"><h2>Klik videre til sociale medier</h2><p class="fineprint">Klik på links til Lauras profiler</p>
+        ${s.social.length ? rankList(s.social, r => ({ instagram: "Instagram", tiktok: "TikTok" })[r.item] || r.item, r => r.clicks) : `<p class="none">Ingen klik i perioden.</p>`}</section>` : ""}
     </div>
     <section class="st-card st-recent">
       <h2>Seneste besøg</h2>
-      <p class="fineprint">De sidste ${s.recent.length || 50} sidevisninger på ${which}. Kun tidspunkt, side, hvor de kom fra og enhed.</p>
+      <p class="fineprint">De sidste ${s.recent.length || 50} sidevisninger på ${which}. Kun tidspunkt, side, hvor de kom fra, enhed og land.</p>
       ${visitsTable(s.recent, "Ingen besøg endnu.")}
     </section>
     <section class="st-card st-recent st-own">
@@ -654,9 +675,46 @@ function renderStats() {
 }
 function visitsTable(rows, empty) {
   return rows && rows.length ? `<div class="recent-wrap"><table class="recent">
-    <thead><tr><th scope="col">Tidspunkt</th><th scope="col">Side</th><th scope="col">Kom fra</th><th scope="col">Enhed</th></tr></thead>
-    <tbody>${rows.map(r => `<tr><td>${esc(stamp(r.at))}</td><td>${esc(pageName(r.path))}</td><td>${esc(refName(r.referrer))}</td><td>${esc(DEVICE[r.device] || "Ukendt")}</td></tr>`).join("")}</tbody>
+    <thead><tr><th scope="col">Tidspunkt</th><th scope="col">Side</th><th scope="col">Kom fra</th><th scope="col">Enhed</th><th scope="col">Land</th></tr></thead>
+    <tbody>${rows.map(r => r.kind
+      ? `<tr class="ev"><td>${esc(stamp(r.at))}</td><td colspan="4">${esc(eventName(r))}</td></tr>`
+      : `<tr><td>${esc(stamp(r.at))}</td><td>${esc(pageName(r.path))}</td><td>${esc(refName(r.referrer))}</td><td>${esc(DEVICE[r.device] || "Ukendt")}</td><td>${esc(r.country ? countryName(r.country) : "–")}</td></tr>`).join("")}</tbody>
   </table></div>` : `<p class="none">${esc(empty)}</p>`;
+}
+// "DK" -> "Danmark"
+let regionNames = null;
+try { regionNames = new Intl.DisplayNames(["da"], { type: "region" }); } catch {}
+const countryName = (c) => !c ? "Ukendt" : (regionNames ? (regionNames.of(c) || c) : c);
+const artTitle = (id) => { try { const a = artById(id); return a ? a.title : id; } catch { return id; } };
+// a click in "Dine egne besøg (test)"
+function eventName(r) {
+  const what = { view_print: "Åbnede %s i stor visning", add: "Lagde %s i kurven", basket: "Åbnede kurven", order: "Bestilte", social: "Klikkede videre til %s" }[r.kind] || r.kind;
+  const item = r.kind === "social" ? ({ instagram: "Instagram", tiktok: "TikTok" }[r.item] || r.item) : artTitle(r.item || "");
+  return "Klik: " + what.replace("%s", item || "");
+}
+// From visit to order: one bar per step, as a share of all visitors
+function funnelHTML(s) {
+  const f = s.funnel, base = Math.max(1, f.visitors);
+  const steps = [
+    ["Besøgende", f.visitors],
+    ["Åbnede et print i stor visning", f.viewed],
+    ["Lagde et print i kurven", f.added],
+    ["Åbnede kurven", f.basket],
+    ["Bestilte", f.ordered]
+  ];
+  const pct = (n) => f.visitors ? `${(n / f.visitors * 100).toLocaleString("da-DK", { maximumFractionDigits: n / f.visitors < 0.1 ? 1 : 0 })} %` : "–";
+  return `<section class="st-card funnel">
+    <h2>Fra besøg til køb</h2>
+    <p class="fineprint">Hele siden. Hvor mange af de besøgende der nåede hvert trin (én person på én dag tæller én gang pr. trin).</p>
+    <ol class="fsteps">${steps.map(([label, n], i) => `<li>
+      <span class="fl">${label}</span>
+      <span class="fbar"><i style="width:${Math.max(n ? 1.5 : 0, n / base * 100).toFixed(1)}%"></i></span>
+      <b>${nf.format(n)}</b><small>${i ? pct(n) : "100 %"}</small></li>`).join("")}</ol>
+    ${s.items && s.items.length ? `<div class="recent-wrap fitems"><table class="recent">
+      <thead><tr><th scope="col">Print</th><th scope="col">Set i stor visning</th><th scope="col">Lagt i kurven</th></tr></thead>
+      <tbody>${s.items.map(r => `<tr><td>${esc(artTitle(r.item))}</td><td>${nf.format(r.viewed)}</td><td>${nf.format(r.added)}</td></tr>`).join("")}</tbody>
+    </table></div>` : ""}
+  </section>`;
 }
 // google.dk and google.com etc. become one "Google" line
 function mergeRefs(rows) {

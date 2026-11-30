@@ -244,7 +244,8 @@ function remoteApi() {
     status: (code, email) => rpc("order_status", { p_code: code, p_email: email }),
     cancel: (code, email) => rpc("cancel_order", { p_code: code, p_email: email }),
     notify: (email, topic) => rpc("join_waitlist", { p_email: email, p_topic: topic }),
-    track: (v) => call("/rest/v1/rpc/track_view", { method: "POST", keepalive: true, body: JSON.stringify(v) })
+    track: (v) => call("/rest/v1/rpc/track_view", { method: "POST", keepalive: true, body: JSON.stringify(v) }),
+    trackEvent: (v) => call("/rest/v1/rpc/track_event", { method: "POST", keepalive: true, body: JSON.stringify(v) })
   };
 }
 
@@ -392,17 +393,45 @@ const api = LIVE ? remoteApi() : demoApi();
 
 /* ---------- Visitor statistics (shown on ordrer.html) ----------
    No cookies and nothing saved in the browser: one small message per page view with the page, the site the
-   visitor came from (only its name), the kind of device and the language. The database counts visitors
-   without keeping IP addresses (see supabase-opdatering-2026-11-30-statistik.sql).
+   visitor came from (only its name), the kind of device, the language and the country (from the time zone).
+   A few clicks are counted too (trackEvent): a print opened large, "Læg i kurv", the basket opened, an order
+   placed, and clicks on the Instagram/TikTok links. The database counts visitors without keeping IP addresses
+   (see supabase-opdatering-2026-11-30-statistik.sql).
    Not counted: the order page, local testing and automated browsers. Visits from a device where someone
    has logged in to ordrer.html are sent with p_own = true: they stay out of the numbers and only show in
    "Dine egne besøg (test)" on ordrer.html. */
-(function countView() {
-  if (!LIVE || !api.track || navigator.webdriver) return;
-  if (!/^https?:$/.test(location.protocol) || /^(localhost|127\.|192\.168\.|\[::1\])/.test(location.hostname)) return;
-  if (/ordrer\.html$/.test(location.pathname)) return;
+const STATS = (() => {
+  if (!LIVE || !api.track || navigator.webdriver) return null;
+  if (!/^https?:$/.test(location.protocol) || /^(localhost|127\.|192\.168\.|\[::1\])/.test(location.hostname)) return null;
+  if (/ordrer\.html$/.test(location.pathname)) return null;
   let own = false;
   try { own = !!localStorage.getItem("lk-admin-session"); } catch {}
+  return { own };
+})();
+function trackEvent(kind, item) {
+  if (!STATS) return;
+  api.trackEvent({ p_kind: kind, p_item: item ? String(item).toLowerCase().slice(0, 40) : null, p_own: STATS.own }).catch(() => {});
+}
+// Country from the browser's time zone (only used when the network doesn't tell the database the country)
+function tzCountry() {
+  let tz = "";
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch {}
+  const TZ = {
+    "Europe/Copenhagen": "DK", "Atlantic/Faroe": "FO", "America/Nuuk": "GL", "America/Godthab": "GL",
+    "Europe/Stockholm": "SE", "Europe/Oslo": "NO", "Europe/Helsinki": "FI", "Atlantic/Reykjavik": "IS",
+    "Europe/Berlin": "DE", "Europe/London": "GB", "Europe/Dublin": "IE", "Europe/Amsterdam": "NL", "Europe/Brussels": "BE",
+    "Europe/Paris": "FR", "Europe/Madrid": "ES", "Europe/Lisbon": "PT", "Europe/Rome": "IT", "Europe/Zurich": "CH",
+    "Europe/Vienna": "AT", "Europe/Warsaw": "PL", "Europe/Prague": "CZ", "Europe/Budapest": "HU", "Europe/Athens": "GR",
+    "Europe/Tallinn": "EE", "Europe/Riga": "LV", "Europe/Vilnius": "LT", "Europe/Luxembourg": "LU", "Europe/Istanbul": "TR",
+    "Europe/Kiev": "UA", "Europe/Kyiv": "UA", "Europe/Bucharest": "RO", "Europe/Sofia": "BG", "Europe/Zagreb": "HR",
+    "America/New_York": "US", "America/Chicago": "US", "America/Denver": "US", "America/Los_Angeles": "US", "America/Phoenix": "US",
+    "America/Toronto": "CA", "America/Vancouver": "CA", "Australia/Sydney": "AU", "Australia/Melbourne": "AU",
+    "Asia/Tokyo": "JP", "Asia/Shanghai": "CN", "Asia/Singapore": "SG", "Asia/Dubai": "AE", "Asia/Kolkata": "IN"
+  };
+  return TZ[tz] || null;
+}
+(function countView() {
+  if (!STATS) return;
   const path = document.body.dataset.title === "meta.404"
     ? "/404.html"
     : (location.pathname.replace(/\/$/, "/index.html") || "/index.html");
@@ -414,8 +443,15 @@ const api = LIVE ? remoteApi() : demoApi();
   try { ref = ref || (new URLSearchParams(location.search).get("utm_source") || ""); } catch {}
   const touch = matchMedia("(pointer: coarse)").matches, w = Math.min(screen.width, screen.height);
   const device = touch ? (w >= 600 ? "tablet" : "mobil") : "computer";
-  api.track({ p_path: path, p_ref: ref.slice(0, 80), p_device: device, p_lang: typeof LANG === "string" ? LANG : "da", p_own: own }).catch(() => {});
+  api.track({ p_path: path, p_ref: ref.slice(0, 80), p_device: device, p_lang: typeof LANG === "string" ? LANG : "da",
+              p_own: STATS.own, p_country: tzCountry() }).catch(() => {});
 })();
+// Clicks on the links to Laura's Instagram and TikTok (anywhere on the page, also links drawn later)
+document.addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest("a[href]"); if (!a) return;
+  if (/instagram\.com/i.test(a.href)) trackEvent("social", "instagram");
+  else if (/tiktok\.com/i.test(a.href)) trackEvent("social", "tiktok");
+}, true);
 
 /* ---------- Basket ---------- */
 let printsCache = [];
@@ -490,6 +526,7 @@ function addToBasket(artwork_id, signed, qty) {
   const ex = basket.find(i => i.artwork_id === artwork_id && i.signed === signed);
   if (ex) ex.qty += qty; else basket.push({ artwork_id, signed, qty });
   saveBasket(); bumpBasket();
+  trackEvent("add", artwork_id);
   toast(byDay ? dailyLimitText(leftToday())
         : capped ? t("err.LIMIT_BASKET", { n: MAX_PER_PERSON, t: artById(artwork_id).title }) : t("toast.added", { t: artById(artwork_id).title }),
         { label: t("toast.view"), onClick: openBasket });
@@ -514,6 +551,7 @@ async function openBasket() {
   if (!drawer) buildDrawer();
   try { if (!printsCache.length) await loadPrints(); } catch {}
   renderBasket(); drawer.querySelector(".close-x").setAttribute("aria-label", t("close")); drawer.showModal(); document.body.classList.add("menu-locked");
+  if (basket.length) trackEvent("basket");
 }
 const subtotal = () => basket.reduce((s, i) => { const p = printFor(i.artwork_id); return s + (p ? i.qty * (i.signed ? p.price_signed : p.price_unsigned) : 0); }, 0);
 
@@ -718,6 +756,7 @@ async function submitOrder(e) {
                     message: r.message || payMessage(r.order_code, r.items || []), status: "awaiting_payment", created_at: new Date().toISOString(),
                     payment_plan: "full", pay_now: r.total, pay_later: 0 };
     saveMyOrder(order);
+    trackEvent("order");
     basket = []; saveBasket();
     try { await loadPrints(); } catch {}
     document.dispatchEvent(new CustomEvent("prints:change"));
