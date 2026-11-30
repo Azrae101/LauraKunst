@@ -116,7 +116,7 @@ const ARTWORKS = [
   {
     id: "florere",
     title: "FLORERE",
-    image: "images/paintings/florere.jpg", w: 1300, h: 1781,
+    image: "images/paintings/florere.jpg", w: 1300, h: 1820,
     size: "80 × 60 cm",
     year: "2025",
     medium: { da: "Akryl på lærred med ægte, tørrede blomster", en: "Acrylic on canvas with real dried flowers" },
