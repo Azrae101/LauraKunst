@@ -447,10 +447,12 @@ section.block { padding: 4rem 0; }
 .viewer p { color: var(--text-muted); line-height: 1.85; }
 .viewer .actions { display: grid; gap: 0.6rem; margin-top: 0.5rem; }
 .close-x { position: absolute; top: calc(0.5rem + env(safe-area-inset-top, 0px)); right: 0.5rem; z-index: 2; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(247, 244, 238, 0.92); font-size: 1.6rem; line-height: 1; cursor: pointer; color: var(--green-dark);
-  padding: 0; display: grid; place-items: center; font-size: 0; -webkit-appearance: none; appearance: none; }
-/* The cross is drawn with two lines (not the "×" letter, which sits off-centre in the font),
-   so it is always in the exact middle of the circle. The button's name comes from aria-label. */
-.close-x::before, .close-x::after { content: ""; grid-area: 1 / 1; width: 18px; height: 1.5px; border-radius: 1px; background: currentColor; transform: rotate(45deg); }
+  padding: 0; overflow: hidden; color: transparent; -webkit-appearance: none; appearance: none; }
+/* The cross is drawn with two lines (not the "×" letter, which sits off-centre in the font). Each line is
+   placed from the exact middle of the circle, so the hidden "×" text can't push it anywhere.
+   The button's name comes from aria-label. */
+.close-x::before, .close-x::after { content: ""; position: absolute; top: 50%; left: 50%; width: 18px; height: 1.5px; margin: -0.75px 0 0 -9px;
+  border-radius: 1px; background: var(--green-dark); transform: rotate(45deg); }
 .close-x::after { transform: rotate(-45deg); }
 
 /* ---------- Basket drawer ---------- */
@@ -460,7 +462,7 @@ section.block { padding: 4rem 0; }
 .drawer-head { display: flex; justify-content: space-between; align-items: center; padding: calc(0.75rem + env(safe-area-inset-top, 0px)) var(--gutter) 0.75rem; border-bottom: 1px solid var(--line); }
 @media (min-width: 900px) { .drawer-head, .drawer-body { padding-inline: 1.6rem; } }
 .drawer-head h2 { font-family: var(--serif); font-weight: 400; font-size: 1.9rem; color: var(--green-dark); }
-.drawer-head .close-x { position: static; background: none; }
+.drawer-head .close-x { position: relative; top: auto; right: auto; background: none; }
 .drawer-body { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 1.25rem var(--gutter) calc(1.5rem + env(safe-area-inset-bottom, 0px)); display: grid; gap: 1.25rem; align-content: start;
   grid-auto-rows: max-content; }   /* rows always as tall as their content, also when the drawer is taller than the screen
                                       (otherwise a message with min-height shrinks to one line and runs into the button below) */
