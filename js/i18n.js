@@ -1287,8 +1287,8 @@ const I18N = {
     "en": "The print"
   },
   "process.3p": {
-    "da": "Færdige malerier bliver digitaliseret og trykt i 50 × 70 cm på mat fine art-papir på 230 g/m². Hvert værk udgives i et begrænset oplag, og jeg signerer og nummererer hvert print i hånden.",
-    "en": "Finished paintings are digitised and printed at 50 × 70 cm on matte 230 gsm fine art paper. Each artwork is released in a limited edition, and I sign and number every print by hand."
+    "da": "Færdige malerier bliver trykt i 50 × 70 cm på mat fine art-papir på 230 g/m². Hvert værk udgives i et begrænset oplag, og jeg signerer og nummererer hvert print i hånden.",
+    "en": "Finished paintings are printed at 50 × 70 cm on matte 230 gsm fine art paper. Each artwork is released in a limited edition, and I sign and number every print by hand."
   },
   "contact.eyebrow": {
     "da": "Kontakt",
