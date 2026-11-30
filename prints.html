@@ -25,7 +25,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="images/general/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="images/general/favicon-192.png">
   <link rel="apple-touch-icon" href="images/general/apple-touch-icon.png">
-  <link rel="stylesheet" href="css/style.css?v=20261130d">
+  <link rel="stylesheet" href="css/style.css?v=20261130e">
 </head>
 <body data-title="meta.prints">
 
@@ -110,7 +110,7 @@
 </footer>
 
 <script src="js/config.js?v=20261128c"></script>
-<script src="js/i18n.js?v=20261128k"></script>
+<script src="js/i18n.js?v=20261130a"></script>
 <script src="js/site.js?v=20261128d"></script>
 <script>
 let shown = null;   // what the viewer is showing
@@ -265,12 +265,13 @@ function renderViewer() {
         ${p ? `<button class="btn" type="button" data-viewer-add="${esc(a.id)}">${t("prints.add")}</button>` : ""}
         ${AUCTION ? `<a class="btn line" href="auction.html?id=${esc(a.id)}">${t("viewer.bid")}</a>` : ""}
       </div>` : ""}
+      <button class="btn line viewer-back" type="button" data-viewer-close><span aria-hidden="true">←</span> ${t("viewer.back")}</button>
     </div>`;
 }
 function openViewer(item) { shown = { ...item }; renderViewer(); viewer.showModal(); document.body.classList.add("menu-locked"); }
 $("#viewer-close").addEventListener("click", () => viewer.close());
 viewer.addEventListener("click", e => {
-  if (e.target === viewer) { viewer.close(); return; }
+  if (e.target === viewer || e.target.closest("[data-viewer-close]")) { viewer.close(); return; }
   const add = e.target.closest("[data-viewer-add]");
   if (add && addToBasket(add.dataset.viewerAdd, true, 1)) viewer.close();
 });

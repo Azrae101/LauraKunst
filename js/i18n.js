@@ -134,6 +134,10 @@ const I18N = {
     "da": "Print i 50 × 70 cm, signeret og nummereret: {p}",
     "en": "Print at 50 × 70 cm, signed and numbered: {p}"
   },
+  "viewer.back": {
+    "da": "Tilbage til prints",
+    "en": "Back to prints"
+  },
   "prints.zoomHint": {
     "da": "Se værket i større format",
     "en": "View the artwork larger"
