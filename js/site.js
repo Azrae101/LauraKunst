@@ -394,13 +394,15 @@ const api = LIVE ? remoteApi() : demoApi();
    No cookies and nothing saved in the browser: one small message per page view with the page, the site the
    visitor came from (only its name), the kind of device and the language. The database counts visitors
    without keeping IP addresses (see supabase-opdatering-2026-11-30-statistik.sql).
-   Not counted: the order page, local testing, automated browsers, and anyone who has logged in to
-   ordrer.html on this device (so Laura's own visits don't count). */
+   Not counted: the order page, local testing and automated browsers. Visits from a device where someone
+   has logged in to ordrer.html are sent with p_own = true: they stay out of the numbers and only show in
+   "Dine egne besøg (test)" on ordrer.html. */
 (function countView() {
   if (!LIVE || !api.track || navigator.webdriver) return;
   if (!/^https?:$/.test(location.protocol) || /^(localhost|127\.|192\.168\.|\[::1\])/.test(location.hostname)) return;
   if (/ordrer\.html$/.test(location.pathname)) return;
-  try { if (localStorage.getItem("lk-admin-session")) return; } catch {}
+  let own = false;
+  try { own = !!localStorage.getItem("lk-admin-session"); } catch {}
   const path = document.body.dataset.title === "meta.404"
     ? "/404.html"
     : (location.pathname.replace(/\/$/, "/index.html") || "/index.html");
@@ -412,7 +414,7 @@ const api = LIVE ? remoteApi() : demoApi();
   try { ref = ref || (new URLSearchParams(location.search).get("utm_source") || ""); } catch {}
   const touch = matchMedia("(pointer: coarse)").matches, w = Math.min(screen.width, screen.height);
   const device = touch ? (w >= 600 ? "tablet" : "mobil") : "computer";
-  api.track({ p_path: path, p_ref: ref.slice(0, 80), p_device: device, p_lang: typeof LANG === "string" ? LANG : "da" }).catch(() => {});
+  api.track({ p_path: path, p_ref: ref.slice(0, 80), p_device: device, p_lang: typeof LANG === "string" ? LANG : "da", p_own: own }).catch(() => {});
 })();
 
 /* ---------- Basket ---------- */
