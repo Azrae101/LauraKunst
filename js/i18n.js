@@ -1202,10 +1202,6 @@ const I18N = {
     "da": "Antal",
     "en": "Quantity"
   },
-  "prints.giftH": {
-    "da": "En lille gave",
-    "en": "A small gift"
-  },
   "prints.sizesH": {
     "da": "Flere størrelser kommer",
     "en": "More sizes are coming"

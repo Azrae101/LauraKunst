@@ -62,10 +62,6 @@
       <!-- Daily limit: "sold out for today", or "only a few left today" (filled in by renderPrints) -->
       <div class="day-box" id="day-box" role="status" hidden></div>
       <div class="print-grid" id="print-grid"><p class="lede">…</p></div>
-      <div class="note-box" id="gift-box">
-        <h3 data-i18n="prints.giftH">En lille gave</h3>
-        <p id="gift-note"></p>
-      </div>
     </div>
   </section>
 
@@ -226,8 +222,6 @@ function renderPrints() {
     </div>
     <h3>${t("prints.moreSoon")}</h3>
   </div>`;
-  const note = L(CONFIG.giftNote);
-  $("#gift-box").hidden = !note; $("#gift-note").textContent = note || "";
   // Links like prints.html#print-vestige (e.g. from the portfolio) jump to that print once the cards exist
   if (/^#print-/.test(location.hash) && !renderPrints.scrolled) { renderPrints.scrolled = true; document.querySelector(location.hash)?.scrollIntoView(); }
 }

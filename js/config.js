@@ -52,8 +52,7 @@ const CONFIG = {
 
   // Prices in DKK. Keep "ship" the same as in supabase-setup.sql.
   shipping: { ship: 59 },
-  reserveHours: 48,
-  giftNote: { da: "Alle printordrer får en lille overraskelse med fra atelieret.", en: "Every print order comes with a small surprise from the studio." }
+  reserveHours: 48
 };
 
 /* Pictures: put them in the images folder. w and h are the picture's size in pixels,

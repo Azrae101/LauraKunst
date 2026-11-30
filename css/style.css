@@ -388,15 +388,12 @@ section.block { padding: 4rem 0; }
 .qty button { width: 44px; min-height: 48px; background: none; border: 0; cursor: pointer; font-size: 1.2rem; }
 .qty output { min-width: 2ch; display: grid; place-items: center; font-weight: 500; }
 .buy-row .btn { flex: 1; }
-.note-box { margin-top: 3rem; padding: 1.4rem; background: var(--ivory-deep); display: grid; gap: 0.5rem; }
 /* Daily limit on prints.html: a small line when few are left, a clear box when sold out for today */
 .day-box { margin: -1rem 0 2.2rem; padding: 0.8rem 1.1rem; border-left: 3px solid var(--warm-brown, #a0784e); background: var(--white); font-size: 0.95rem; color: var(--text); }
 .day-box.out { padding: 1.3rem 1.4rem; border-left-color: var(--rose); display: grid; gap: 0.4rem; }
 .day-box h2 { font-family: var(--serif); font-weight: 400; font-size: 1.6rem; color: var(--green-dark); }
 .day-box.out p { color: var(--text-muted); max-width: 62ch; }
 .qty button[disabled] { opacity: 0.35; cursor: not-allowed; }
-.note-box h3 { font-family: var(--serif); font-weight: 400; font-size: 1.4rem; color: var(--green-dark); }
-.note-box p { color: var(--text-muted); font-size: 0.95rem; }
 
 /* ---------- Painting viewer (home) ---------- */
 .viewer { border: 0; padding: 0; margin: auto; width: min(1000px, 100%); max-width: 100%; max-height: 100dvh; background: var(--ivory); color: var(--text); }
