@@ -140,6 +140,8 @@
     .st-recent { margin-top: 1rem; }
     .st-own { background: var(--ivory); border-style: dashed; }
     .recent tr.ev td { color: var(--text-muted); font-style: italic; }
+    .st-headers { margin-top: 0.9rem; }
+    .st-headers span { display: block; margin-top: 0.3rem; font-size: 0.78rem; overflow-wrap: anywhere; }
     /* From visit to order */
     .funnel { margin-bottom: 1.6rem; }
     .fsteps { list-style: none; display: grid; gap: 0.55rem; margin-top: 0.4rem; }
@@ -655,6 +657,9 @@ function renderStats() {
       <section class="st-card"><h2>Enheder og sprog</h2><p class="fineprint">Besøgende (hele siden)</p>
         ${rankList([...s.devices.map(r => ({ n: DEVICE[r.device] || "Ukendt enhed", v: r.visitors })),
                     ...s.langs.map(r => ({ n: (LANGS[r.lang] || "Ukendt") + " sprog", v: r.visitors }))], r => r.n, r => r.v)}</section>
+      ${s.cities ? `<section class="st-card"><h2>Byer</h2><p class="fineprint">Besøgende (hele siden). Kun hvis netværket sender byen med, ud fra IP-adressen, så det er omtrentligt: på mobil står man tit som den by, ens mobilselskab sender trafikken gennem.</p>
+        ${s.cities.length ? rankList(s.cities, r => r.city + (r.country && r.country !== "DK" ? `, ${countryName(r.country)}` : ""), r => r.visitors)
+          : `<p class="none">Ingen byer endnu. Se under "Dine egne besøg (test)", om netværket overhovedet sender en by med.</p>`}</section>` : ""}
       ${s.countries ? `<section class="st-card"><h2>Lande</h2><p class="fineprint">Besøgende (hele siden). Ud fra netværket eller browserens tidszone, så "Ukendt" er dem, vi ikke kunne se det for.</p>
         ${rankList(s.countries, r => countryName(r.country), r => r.visitors)}</section>` : ""}
       ${s.social ? `<section class="st-card"><h2>Klik videre til sociale medier</h2><p class="fineprint">Klik på links til Lauras profiler</p>
@@ -662,7 +667,7 @@ function renderStats() {
     </div>
     <section class="st-card st-recent">
       <h2>Seneste besøg</h2>
-      <p class="fineprint">De sidste ${s.recent.length || 50} sidevisninger på ${which}. Kun tidspunkt, side, hvor de kom fra, enhed og land.</p>
+      <p class="fineprint">De sidste ${s.recent.length || 50} sidevisninger på ${which}. Kun tidspunkt, side, hvor de kom fra, enhed og by eller land.</p>
       ${visitsTable(s.recent, "Ingen besøg endnu.")}
     </section>
     <section class="st-card st-recent st-own">
@@ -670,15 +675,21 @@ function renderStats() {
       <p class="fineprint">Besøg fra enheder, hvor du har været logget ind her. De tæller ikke med i tallene ovenfor, de er kun her, så du kan se, at tællingen virker: åbn fx forsiden i en anden fane, og tryk på Opdatér. ${s.own ? `I dag: <b>${nf.format(s.own.today)}</b> sidevisninger.` : ""}</p>
       ${s.own ? visitsTable(s.own.recent, "Ingen egne besøg endnu. Åbn en side på japperstudio.dk (ikke på din egen computer som localhost) og tryk på Opdatér.")
               : `<p class="none">Kør den nyeste supabase-opdatering-2026-11-30-statistik.sql i Supabase for at se dine egne besøg.</p>`}
+      ${s.own && s.own.headers !== undefined ? `<p class="fineprint st-headers">${s.own.headers
+          ? (/(^|, )(cf-ipcity|x-vercel-ip-city|x-city)(,|$)/.test(s.own.headers)
+              ? "<b>Byen kommer med fra netværket ✓</b>"
+              : "<b>Netværket sender ikke byen med.</b> Supabase giver ikke byen videre, så byer kan kun fås ved at slå IP-adressen op hos en ekstern tjeneste.")
+            + `<br><span>Oplysninger fra netværket ved dit seneste besøg (kun navnene): ${esc(s.own.headers)}</span>`
+          : "Når du har besøgt en side på japperstudio.dk, står der her, om netværket sender byen med."}</p>` : ""}
     </section>`;
   drawCharts();
 }
 function visitsTable(rows, empty) {
   return rows && rows.length ? `<div class="recent-wrap"><table class="recent">
-    <thead><tr><th scope="col">Tidspunkt</th><th scope="col">Side</th><th scope="col">Kom fra</th><th scope="col">Enhed</th><th scope="col">Land</th></tr></thead>
+    <thead><tr><th scope="col">Tidspunkt</th><th scope="col">Side</th><th scope="col">Kom fra</th><th scope="col">Enhed</th><th scope="col">By / land</th></tr></thead>
     <tbody>${rows.map(r => r.kind
       ? `<tr class="ev"><td>${esc(stamp(r.at))}</td><td colspan="4">${esc(eventName(r))}</td></tr>`
-      : `<tr><td>${esc(stamp(r.at))}</td><td>${esc(pageName(r.path))}</td><td>${esc(refName(r.referrer))}</td><td>${esc(DEVICE[r.device] || "Ukendt")}</td><td>${esc(r.country ? countryName(r.country) : "–")}</td></tr>`).join("")}</tbody>
+      : `<tr><td>${esc(stamp(r.at))}</td><td>${esc(pageName(r.path))}</td><td>${esc(refName(r.referrer))}</td><td>${esc(DEVICE[r.device] || "Ukendt")}</td><td>${esc(r.city ? `${r.city}${r.country && r.country !== "DK" ? `, ${r.country}` : ""}` : r.country ? countryName(r.country) : "–")}</td></tr>`).join("")}</tbody>
   </table></div>` : `<p class="none">${esc(empty)}</p>`;
 }
 // "DK" -> "Danmark"

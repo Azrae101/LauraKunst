@@ -5,7 +5,10 @@
 --  * Every page view sends the page, where the visitor came from (only the site name, e.g. instagram.com),
 --    the kind of device (mobil / tablet / computer), the language and the country. Nothing is saved in the browser.
 --  * Country: from the network (Cloudflare's country header, if Supabase passes it on), otherwise from the
---    browser's time zone (Europe/Copenhagen = DK). Only the two letters are saved. No town, no IP address.
+--    browser's time zone (Europe/Copenhagen = DK). Only the two letters are saved, no IP address.
+--  * Town and region: only if the network passes them on (Cloudflare's cf-ipcity / cf-region headers).
+--    Nothing is looked up anywhere else. For Laura's own visits the NAMES of the headers that arrived are
+--    saved (not their contents), so ordrer.html can show whether a town is available at all.
 --  * A few clicks are counted too (table stat_events), to see the way from visit to order: a print opened
 --    large, "Læg i kurv", the basket opened, an order placed, and clicks on the Instagram/TikTok links.
 --  * To count visitors (not only page views) the database makes a code from the IP address + browser +
@@ -29,6 +32,9 @@ create table if not exists page_views (
 );
 alter table page_views add column if not exists own boolean not null default false;   -- Laura's own visits
 alter table page_views add column if not exists country text;                         -- two letters, e.g. DK
+alter table page_views add column if not exists city text;                            -- from the network, if it is passed on
+alter table page_views add column if not exists region text;
+alter table page_views add column if not exists headers text;                         -- own visits only: header names
 create index if not exists page_views_day on page_views (day);
 alter table page_views enable row level security;
 revoke all on page_views from anon, authenticated;
@@ -90,7 +96,7 @@ begin
   -- one visitor can't fill the table: at most 300 page views a day
   if (select count(*) from page_views where day = d and visitor = v) >= 300 then return; end if;
 
-  insert into page_views (day, path, referrer, device, lang, visitor, own, country) values (
+  insert into page_views (day, path, referrer, device, lang, visitor, own, country, city, region, headers) values (
     d,
     p_path,
     nullif(left(lower(regexp_replace(coalesce(p_ref, ''), '[^A-Za-z0-9.-]', '', 'g')), 80), ''),
@@ -99,7 +105,10 @@ begin
     v,
     coalesce(p_own, false),
     case when cf ~ '^[A-Z]{2}$' and cf not in ('XX', 'T1') then cf
-         when pc ~ '^[A-Z]{2}$' then pc end);
+         when pc ~ '^[A-Z]{2}$' then pc end,
+    nullif(left(trim(coalesce(hdr ->> 'cf-ipcity', hdr ->> 'x-vercel-ip-city', hdr ->> 'x-city', '')), 60), ''),
+    nullif(left(trim(coalesce(hdr ->> 'cf-region', hdr ->> 'x-vercel-ip-country-region', hdr ->> 'x-region', '')), 60), ''),
+    case when coalesce(p_own, false) then (select string_agg(k, ', ' order by k) from json_object_keys(hdr) as k) end);
 end $$;
 
 -- A click on the way to an order (js/site.js and prints.html)
@@ -153,7 +162,7 @@ begin
                              from page_views where not own and day >= since and (pth is null or path = pth) group by 1) x on x.hr = h),
     -- the latest 50 page views: when, which page, from where, which device, which country (nothing about the person)
     'recent', (select coalesce(json_agg(x), '[]'::json) from (
-                select at, path, referrer, device, country from page_views
+                select at, path, referrer, device, country, city from page_views
                  where not own and (pth is null or path = pth) order by at desc limit 50) x),
     'pages', (select coalesce(json_agg(x), '[]'::json) from (
                 select path, count(*) as views, count(distinct day::text || visitor) as visitors
@@ -167,6 +176,10 @@ begin
     'langs', (select coalesce(json_agg(x), '[]'::json) from (
                 select lang, count(distinct day::text || visitor) as visitors
                   from page_views where not own and day >= since group by lang order by 2 desc) x),
+    'cities', (select coalesce(json_agg(x), '[]'::json) from (
+                select city, region, country, count(distinct day::text || visitor) as visitors
+                  from page_views where not own and day >= since and city is not null
+                 group by city, region, country order by 4 desc limit 20) x),
     'countries', (select coalesce(json_agg(x), '[]'::json) from (
                 select country, count(distinct day::text || visitor) as visitors
                   from page_views where not own and day >= since group by country order by 2 desc limit 15) x),
@@ -190,10 +203,12 @@ begin
     -- Laura's own visits (test): the latest 20 (page views and clicks), and how many today. Not counted anywhere else.
     'own', json_build_object(
       'today', (select count(*) from page_views where own and day = today),
+      -- which headers the network sent on the latest own visit (names only), to see if a town is available
+      'headers', (select headers from page_views where own and headers is not null order by at desc limit 1),
       'recent', (select coalesce(json_agg(x order by x.at desc), '[]'::json) from (
-                  (select at, path, referrer, device, country, null::text as kind, null::text as item from page_views where own order by at desc limit 20)
+                  (select at, path, referrer, device, country, city, null::text as kind, null::text as item from page_views where own order by at desc limit 20)
                   union all
-                  (select at, null, null, null, null, kind, item from stat_events where own order by at desc limit 20)
+                  (select at, null, null, null, null, null, kind, item from stat_events where own order by at desc limit 20)
                   order by at desc limit 20) x))
   );
 end $$;
