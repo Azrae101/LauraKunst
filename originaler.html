@@ -27,16 +27,27 @@
   <link rel="apple-touch-icon" href="images/general/apple-touch-icon.png">
   <link rel="stylesheet" href="css/style.css?v=20261215a">
   <style>
-    .originals { display: grid; gap: 4rem; }
-    .original { display: grid; gap: 1.75rem; }
-    .original .art { width: 100%; max-width: 520px; }
+    .originals { display: grid; gap: 5rem; }
+    .original { display: grid; gap: 2rem; }
+    /* A photo of a real wooden frame (frame.png) lies on top of the painting. The painting goes a little
+       in under the wood, so there is no gap. clip-path trims the uneven outer edge of the photo. */
+    .original-frame { --wood: 34px; position: relative; width: 100%; max-width: 420px; margin-inline: auto; padding: calc(var(--wood) - 4px);
+      filter: drop-shadow(0 3px 4px rgba(42, 37, 32, 0.3)) drop-shadow(0 18px 20px rgba(42, 37, 32, 0.28)); }
+    .original-frame::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+      border: var(--wood) solid transparent; border-image: url("images/general/frame.png") 47 stretch; clip-path: inset(5px); }
+    /* The shadow the frame casts on the painting */
+    .original-frame::before { content: ""; position: absolute; z-index: 1; inset: calc(var(--wood) - 4px); pointer-events: none;
+      box-shadow: inset 0 7px 9px rgba(0, 0, 0, 0.45), inset 6px 0 8px rgba(0, 0, 0, 0.3), inset -4px -4px 5px rgba(0, 0, 0, 0.15); }
+    .original-frame::after { z-index: 2; }
+    .original .art { background: none; }
     .original .art img { display: block; width: 100%; height: auto; }
     .original-info { display: grid; gap: 1rem; justify-items: start; align-content: center; }
     .original-info h2 { font-family: var(--serif); font-weight: 400; font-size: 2.4rem; letter-spacing: 0.05em; line-height: 1.05; color: var(--green-dark); }
     .original-info p { color: var(--text-muted); line-height: 1.85; max-width: 46ch; }
     .original-info .sold { display: flex; align-items: center; gap: 0.6rem; font-size: 0.95rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--rose); }
     .original-info .sold::before { content: ""; width: 13px; height: 13px; border-radius: 50%; background: #c2413d; }
-    @media (min-width: 800px) { .original { grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: 4rem; } }
+    /* Painting and text are centred together: the painting moves in from the left, the text stays on its right */
+    @media (min-width: 800px) { .original { grid-template-columns: minmax(0, 420px) minmax(0, 26rem); justify-content: center; gap: 4rem; } }
   </style>
 </head>
 <body data-title="meta.originals">
@@ -97,7 +108,7 @@
 <script>
 function renderOriginals() {
   $("#originals").innerHTML = ARTWORKS.filter(a => a.original).map(a => `<article class="original" id="original-${esc(a.id)}">
-    ${artHTML(a)}
+    <div class="original-frame">${artHTML(a)}</div>
     <div class="original-info">
       <h2>${esc(L(a.title))}</h2>
       ${a.original === "sold" ? `<p class="sold">${t("originals.sold")}</p>` : ""}
