@@ -1026,3 +1026,10 @@ img { -webkit-user-drag: none; user-drag: none; -webkit-user-select: none; user-
   .vine .v-brush { display: none; }
   .vine.painted .v-flower { animation: none; }
 }
+
+/* Small laptops and tablets: room for six menu items */
+@media (min-width: 900px) and (max-width: 1099px) {
+  .nav-links { gap: 0.95rem; margin-right: 0; }
+  .nav-links a { font-size: 0.74rem; letter-spacing: 0.06em; }
+  .basket-btn .label { display: none; }
+}

@@ -7,6 +7,7 @@ everything pushed to the main branch on GitHub is live a minute or two later.
 WHAT IS WHERE
   index.html         the front page: intro (with buttons to prints and portfolio), about me, Instagram and contact
   prints.html        the print shop, "Processen" (how a print is made) and "Kommer snart"
+  originaler.html    the original paintings: every painting in ARTWORKS with original: "sold" or "available" (js/config.js)
   museum.html        the virtual museum (portfolio). It hangs every painting in ARTWORKS and every sketch in SKETCHES by itself
   auction.html       the auction (hidden for now, see showAuction in js/config.js)
   betingelser.html   terms of sale (handelsbetingelser) and privacy policy, Danish and English. Linked from the footer
@@ -78,7 +79,7 @@ GETTING IT FULLY LIVE (shop, orders and contact form)
 
 
 PUTTING CHANGES ONLINE
-  1. If you changed a .css or .js file: browsers keep old copies of these files. In index.html, prints.html,
+  1. If you changed a .css or .js file: browsers keep old copies of these files. In index.html, prints.html, originaler.html,
      museum.html, auction.html and 404.html, change the number after ?v= on the lines for the file(s)
      you changed (for example ?v=20261216 to ?v=20261217). Then every visitor gets the new files at once.
   2. In a terminal in the project folder:

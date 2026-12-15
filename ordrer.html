@@ -19,7 +19,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" sizes="32x32" href="images/general/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="images/general/favicon-192.png">
-  <link rel="stylesheet" href="css/style.css?v=20261130e">
+  <link rel="stylesheet" href="css/style.css?v=20261215a">
   <style>
     /* ---------- Order overview ---------- */
     .admin { padding-bottom: 4rem; }
@@ -239,8 +239,8 @@
   </div>
 </main>
 
-<script src="js/config.js?v=20261128c"></script>
-<script src="js/i18n.js?v=20261130a"></script>
+<script src="js/config.js?v=20261215a"></script>
+<script src="js/i18n.js?v=20261215a"></script>
 <script src="js/site.js?v=20261130c"></script>
 <script>
 /* ---------- Log in with a link sent by e-mail (Supabase Auth), and talk to the database as that person ---------- */
@@ -539,7 +539,7 @@ $(".views").addEventListener("click", e => {
 let stats = null, stDays = 30, stPath = null;
 const nf = new Intl.NumberFormat("da-DK");
 const PAGE_NAMES = {
-  "/index.html": "Forside", "/prints.html": "Prints", "/museum.html": "Portefølje", "/auction.html": "Auktion",
+  "/index.html": "Forside", "/prints.html": "Prints", "/originaler.html": "Originaler", "/museum.html": "Portefølje", "/auction.html": "Auktion",
   "/betingelser.html": "Betingelser & privatliv", "/404.html": "Side ikke fundet (404)"
 };
 const pageName = (p) => PAGE_NAMES[p] || p;

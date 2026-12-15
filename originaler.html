@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light only">
+  <meta name="theme-color" content="#f7f4ee">
+  <title>Originaler | Japper studio</title>
+  <meta name="description" content="Originale malerier af Laura Kruuse, malet i hånden. Der findes kun ét af hvert.">
+  <!-- Preview when the link is shared. Images: images/og/ -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Japper studio">
+  <meta property="og:locale" content="da_DK">
+  <meta property="og:title" content="Originaler af Laura Kruuse | Japper studio">
+  <meta property="og:description" content="Originale malerier af Laura Kruuse, malet i hånden. Der findes kun ét af hvert.">
+  <meta property="og:url" content="https://japperstudio.dk/originaler.html">
+  <meta property="og:image" content="https://japperstudio.dk/images/og/og-prints.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Tre af Laura Kruuses malerier: Will You Catch Me?, Vestige og Florere">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" sizes="32x32" href="images/general/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="images/general/favicon-192.png">
+  <link rel="apple-touch-icon" href="images/general/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css?v=20261215a">
+  <style>
+    .originals { display: grid; gap: 4rem; }
+    .original { display: grid; gap: 1.75rem; }
+    .original .art { width: 100%; max-width: 520px; }
+    .original .art img { display: block; width: 100%; height: auto; }
+    .original-info { display: grid; gap: 1rem; justify-items: start; align-content: center; }
+    .original-info h2 { font-family: var(--serif); font-weight: 400; font-size: 2.4rem; letter-spacing: 0.05em; line-height: 1.05; color: var(--green-dark); }
+    .original-info p { color: var(--text-muted); line-height: 1.85; max-width: 46ch; }
+    .original-info .sold { display: flex; align-items: center; gap: 0.6rem; font-size: 0.95rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--rose); }
+    .original-info .sold::before { content: ""; width: 13px; height: 13px; border-radius: 50%; background: #c2413d; }
+    @media (min-width: 800px) { .original { grid-template-columns: minmax(0, 520px) minmax(0, 1fr); gap: 4rem; } }
+  </style>
+</head>
+<body data-title="meta.originals">
+
+<header class="site-nav">
+  <div class="nav-inner">
+    <a href="index.html#top" class="nav-logo"><img src="images/general/favicon-192.png" width="40" height="40" alt="">Japper studio</a>
+    <nav data-i18n-aria="nav.main" aria-label="Hovedmenu">
+      <ul class="nav-links" id="navLinks">
+        <li><a href="index.html#top" data-i18n="nav.home">Forside</a></li>
+        <li data-auction><a href="auction.html" data-i18n="nav.auction">Auktion</a></li>
+        <li><a href="prints.html" data-i18n="nav.prints">Prints</a></li>
+        <li><a href="originaler.html" aria-current="page" data-i18n="nav.originals">Originaler</a></li>
+        <li><a href="museum.html" data-i18n="nav.museum">Portefølje</a></li>
+        <li><a href="index.html#om-mig" data-i18n="nav.about">Om mig</a></li>
+        <li><a href="index.html#kontakt" data-i18n="nav.contact">Kontakt</a></li>
+      </ul>
+    </nav>
+    <button class="lang-btn" type="button" aria-label="Switch to English"><span class="lang-short">EN</span></button>
+    <button class="basket-btn" type="button" aria-haspopup="dialog"><span class="label" data-i18n="nav.basket">Kurv</span><span class="count">0</span><span class="sr-only" data-i18n="nav.items">varer i kurven</span></button>
+    <button class="nav-toggle" type="button" aria-controls="navLinks" aria-expanded="false" data-i18n-aria="nav.menu" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main class="page">
+  <section class="block" aria-labelledby="originals-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <h1 class="h-section" id="originals-h" data-i18n="nav.originals">Originaler</h1>
+        <p class="lede" data-i18n="originals.p">De originale malerier, malet i hånden. Der findes kun ét af hvert.</p>
+      </div>
+      <!-- Every painting with "original" in js/config.js -->
+      <div class="originals" id="originals"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-logo"><img src="images/general/favicon-192.png" width="36" height="36" alt="">Japper studio</div>
+    <ul class="footer-nav">
+      <li><a href="index.html#top" data-i18n="nav.home">Forside</a></li>
+      <li data-auction><a href="auction.html" data-i18n="nav.auction">Auktion</a></li>
+      <li><a href="prints.html" data-i18n="nav.prints">Prints</a></li>
+      <li><a href="originaler.html" data-i18n="nav.originals">Originaler</a></li>
+      <li><a href="museum.html" data-i18n="nav.museum">Portefølje</a></li>
+      <li><a href="index.html#om-mig" data-i18n="nav.about">Om mig</a></li>
+      <li><a href="index.html#kontakt" data-i18n="nav.contact">Kontakt</a></li>
+    </ul>
+    <p class="footer-legal"></p>
+    <p class="footer-copy">© <span class="year">2026</span> Japper studio. <span data-i18n="footer.rights">Alle rettigheder forbeholdes.</span> <span class="footer-credit" data-i18n-html="footer.credit">Udviklet med ❤️ af <a href="https://azrae101.github.io/Portfolio/" target="_blank" rel="noopener">Clara Holst</a></span></p>
+  </div>
+</footer>
+
+<script src="js/config.js?v=20261215a"></script>
+<script src="js/i18n.js?v=20261215a"></script>
+<script src="js/site.js?v=20261130c"></script>
+<script>
+function renderOriginals() {
+  $("#originals").innerHTML = ARTWORKS.filter(a => a.original).map(a => `<article class="original" id="original-${esc(a.id)}">
+    ${artHTML(a)}
+    <div class="original-info">
+      <h2>${esc(L(a.title))}</h2>
+      ${a.original === "sold" ? `<p class="sold">${t("originals.sold")}</p>` : ""}
+      <p>${esc(L(a.description))}</p>
+      <p class="fineprint">${esc(L(a.medium))}<br>${esc(sizeYear(a))}</p>
+      ${forSale(a) ? `<a class="btn line" href="prints.html#print-${esc(a.id)}">${t("viewer.print")}</a>` : ""}
+    </div>
+  </article>`).join("");
+}
+document.addEventListener("lang:change", renderOriginals);
+renderOriginals();
+</script>
+</body>
+</html>

@@ -270,6 +270,22 @@ const I18N = {
     "da": "Prints",
     "en": "Prints"
   },
+  "nav.originals": {
+    "da": "Originaler",
+    "en": "Originals"
+  },
+  "meta.originals": {
+    "da": "Originaler | Japper studio",
+    "en": "Originals | Japper studio"
+  },
+  "originals.p": {
+    "da": "De originale malerier, malet i hånden. Der findes kun ét af hvert.",
+    "en": "The original paintings, painted by hand. There is only one of each."
+  },
+  "originals.sold": {
+    "da": "Solgt",
+    "en": "Sold"
+  },
   "nav.about": {
     "da": "Om mig",
     "en": "About me"

@@ -59,6 +59,8 @@ const CONFIG = {
    so the site can show each one at its own shape without cropping.
    Newest first: the portfolio and the print shop show them in this order.
    shop: false = only in the portfolio, not for sale as prints.
+   original: "sold" = the painting is on the page Originaler (originaler.html), marked as sold.
+   original: "available" = on that page without the mark. Leave it out to keep the painting off the page.
    Fill in medium, size, year and description when known. Anything left empty is simply hidden. */
 const ARTWORKS = [
   {
@@ -116,6 +118,7 @@ const ARTWORKS = [
   {
     id: "florere",
     title: "FLORERE",
+    original: "sold",
     image: "images/paintings/florere.jpg", w: 1300, h: 1820,
     size: "80 × 60 cm",
     year: "2025",
